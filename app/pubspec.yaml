@@ -1,0 +1,37 @@
+name: astro_app
+description: "Natal charts, transits, progressions — astro visualization app."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  astro_core:
+    path: ../astro_core
+  hive_ce: ^2.9.0
+  hive_ce_flutter: ^2.3.0
+  intl: ^0.20.2
+  http: ^1.2.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/cities.json
+  fonts:
+    - family: AstroSymbols1
+      fonts:
+        - asset: assets/fonts/NotoSansSymbols1-Regular.ttf
+    - family: AstroSymbols2
+      fonts:
+        - asset: assets/fonts/NotoSansSymbols2-Regular.ttf
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
