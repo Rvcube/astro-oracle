@@ -1,93 +1,93 @@
 # ASTRO_ORACLE
 
-[English](README.en.md) | **Русский**
+**English** | [Русский](README.ru.md)
 
-**ASTRO_ORACLE** — веб-приложение для построения и анализа астрологических карт
-(Full-Stack Flutter web). Натальные карты, транзиты, синастрия, прогрессии,
-дирекции, соляры — с интерактивным «временем» и наложением карт друг на друга.
+**ASTRO_ORACLE** is a web application (Flutter web) for building and analyzing
+astrological charts: natal charts, transits, synastry, progressions, directions
+and solar returns — with an interactive "time" control and chart overlay modes.
 
-![Главный экран](docs/screens/home.png)
+![Home screen](docs/screens/home.png)
 
-## Возможности
+## Features
 
-- **Натальная карта**: планеты, дома (Коча), аспекты, зодиакальный пояс;
-  тап по планете/дому/аспекту открывает карточку с подробностями.
-- **Интерактивные часы**: тап по любой группе цифр (день/месяц/год/часы/минуты/
-  секунды) выделяет её и показывает стрелки ▲▼; свайп (на тач-экране) или
-  колесо мыши (на десктопе) меняет только выбранную единицу времени — карта
-  пересчитывается вживую.
-- **Карта 2 и её роль**: «Из готовых», «Транзит», «Дирекция», «Прогрессия»,
-  «Синастрия», «Соляр». Режимы просмотра: одиночно, два колеса рядом
-  (у каждого свои часы), наложение второй карты на первую (кросс-аспекты).
-- **Экраны карты**: Карта / Планеты / Дома / Аспекты / Транзиты; сохранение
-  карт в локальном хранилище браузера, создание карты по дате, времени и
-  месту (координаты из справочника городов или вручную).
-- **Астронавигация внутри**: позиции планет, Луны (теория Брауна, таблица
-  Плутона) и дома считаются собственным Dart-пакетом `astro_core` — без
-  внешних сервисов и без сетевых запросов.
+- **Natal chart**: planets, houses (Koch), aspects, zodiac band; tapping a
+  planet / house / aspect opens a detail card.
+- **Interactive clock**: tap any digit group (day / month / year / hours /
+  minutes / seconds) to highlight it and reveal ▲▼ arrows; a swipe (touch
+  screen) or the mouse wheel (desktop) changes only the selected unit — the
+  chart is recomputed live.
+- **Chart 2 and its role**: "From saved", "Transit", "Direction", "Progression",
+  "Synastry", "Solar". View modes: solo, two wheels side by side (each with
+  its own clock), or the second chart overlaid on the first (cross-aspects).
+- **Chart screens**: Chart / Planets / Houses / Aspects / Transits; charts are
+  saved in the browser's local storage; create a chart from date, time and
+  place (coordinates from the built-in city database or manually).
+- **Astronomy built in**: planet positions, the Moon (Brown's theory, with a
+  Pluto table) and houses are computed by the bundled Dart package
+  `astro_core` — no external services, no network requests.
 
-![Два колеса со своими часами](docs/screens/both.png)
-![Наложение второй карты](docs/screens/overlay.png)
+![Two wheels with their own clocks](docs/screens/both.png)
+![Second chart overlaid on the first](docs/screens/overlay.png)
 
-![Мобильная версия](docs/screens/mobile.png)
+![Mobile version](docs/screens/mobile.png)
 
-## Установка и запуск (для стороннего пользователя)
+## Install & run (for a third-party user)
 
-Нужен установленный [Flutter SDK](https://docs.flutter.dev/get-started/install)
-(актуальная stable-версия; проект собран на Dart 3.x) и Python 3 для
-статического сервера.
+You need the [Flutter SDK](https://docs.flutter.dev/get-started/install)
+(current stable; the project is built with Dart 3.x) and Python 3 for the
+static server.
 
-1. **Клонируйте репозиторий:**
+1. **Clone the repository:**
    ```bash
    git clone https://github.com/Rvcube/astro-oracle.git
    cd astro-oracle
    ```
-2. **Установите зависимости приложения:**
+2. **Install app dependencies:**
    ```bash
    cd app
    flutter pub get
    ```
-3. **Соберите веб-версию.** Важна опция `--no-web-resources-cdn` — без неё
-   сборка тянет ресурсы с CDN и падает при отсутствии сети:
+3. **Build the web bundle.** The `--no-web-resources-cdn` flag matters: without
+   it the build pulls resources from a CDN and fails when offline:
    ```bash
    flutter build web --no-web-resources-cdn
    ```
-4. **Поднимите локальный сервер** (из корня репозитория; он отдаёт сборку
-   с заголовками no-cache, чтобы браузер не показывал старую версию):
+4. **Start a local server** (from the repository root; it serves the build with
+   no-cache headers so the browser never shows a stale version):
    ```bash
    python3 tools/serve_web.py 8321
    ```
-   Откройте в браузере `http://localhost:8321`.
+   Then open `http://localhost:8321` in your browser.
 
-### Быстрый вариант (режим разработки)
+### Quick option (development mode)
 
 ```bash
 cd app
 flutter run -d chrome
 ```
-Откроется вкладка Chrome с приложением и горячей перезагрузкой.
+Opens the app in a Chrome tab with hot reload.
 
-### Тесты
+### Tests
 
 ```bash
 cd app
 flutter test
 ```
 
-## Структура проекта
+## Project structure
 
-| Каталог | Назначение |
+| Path | Purpose |
 |---|---|
-| `app/` | Flutter-приложение (UI, экраны, виджеты колеса карты) |
-| `astro_core/` | Астрономическое ядро: планеты, Луна, Плутон, дома, аспекты |
-| `tools/serve_web.py` | Статический сервер веб-сборки с no-cache |
-| `docs/screens/` | Скриншоты |
-| `PLAN.md` | Журнал изменений по итерациям |
+| `app/` | Flutter application (UI, screens, chart-wheel widgets) |
+| `astro_core/` | Astronomy core: planets, Moon, Pluto, houses, aspects |
+| `tools/serve_web.py` | No-cache static server for the web build |
+| `docs/screens/` | Screenshots |
+| `PLAN.md` | Iteration changelog (Russian) |
 
-## Примечания
+## Notes
 
-- Карты хранятся локально в браузере (localStorage), ничего не отправляется
-  на сервер.
-- Плутон считается по заранее подготовленной таблице (без внешних эфемерид),
-  остальные тела — аналитическими теориями Meeus/Brown.
-- Домашняя система — Коча (в коде заложена возможность переключения).
+- Charts are stored locally in the browser (localStorage); nothing is sent to
+  a server.
+- Pluto is computed from a prepared table (no external ephemerides); the other
+  bodies use the analytical Meeus/Brown theories.
+- House system is Koch (the code has a hook for switching).
