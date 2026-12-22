@@ -37,7 +37,7 @@
 
 1. **Клонируйте репозиторий:**
    ```bash
-   git clone https://github.com/<ваш-логин>/astro-oracle.git
+   git clone https://github.com/Rvcube/astro-oracle.git
    cd astro-oracle
    ```
 2. **Установите зависимости приложения:**
