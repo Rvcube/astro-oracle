@@ -9,6 +9,10 @@ import 'chart_wheel.dart';
 import 'wheel_tap.dart';
 import 'time_header.dart';
 import 'techniques.dart';
+import '../data/city_search.dart';
+import '../data/fixed_stars.dart';
+import '../data/dignities.dart';
+import '../data/periods.dart';
 import 'package:astro_core/astro_core.dart';
 
 /// Home screen: the wheel for the CURRENT moment right away, an interactive
@@ -23,7 +27,7 @@ class ChartListScreen extends StatefulWidget {
   State<ChartListScreen> createState() => _ChartListScreenState();
 }
 
-enum _HomeView { solo1, solo2, both, overlay }
+enum _HomeView { solo1, solo2, both, overlay, composite }
 
 class _ChartListScreenState extends State<ChartListScreen> {
   List<SavedChart> _charts = [];
@@ -35,6 +39,7 @@ class _ChartListScreenState extends State<ChartListScreen> {
   SecondRole _role2 = SecondRole.saved;
   String? _saved2Id;
   _HomeView _view = _HomeView.solo1;
+  ({String name, double lat, double lon})? _customPlace;
 
   @override
   void initState() {
@@ -206,12 +211,33 @@ class _ChartListScreenState extends State<ChartListScreen> {
     return out;
   }
 
-  double _lat() => _primarySaved()?.lat ??
+  double _lat() => _customPlace?.lat ??
+      _primarySaved()?.lat ??
       (_charts.isEmpty ? 55.75 : _charts.first.lat);
-  double _lon() => _primarySaved()?.lon ??
+  double _lon() => _customPlace?.lon ??
+      _primarySaved()?.lon ??
       (_charts.isEmpty ? 37.62 : _charts.first.lon);
   SavedChart? _primarySaved() => _byId(_slot1) ?? _byId(_saved2Id);
-  String _place() => _primarySaved()?.placeName ?? 'Москва';
+  String _place() => _customPlace?.name ??
+      _primarySaved()?.placeName ??
+      'Москва';
+
+  /// Composite chart: midpoints of the two charts' planets and cusps.
+  Chart _composite(Chart a, Chart b) {
+    double mid(double x, double y) {
+      final d = ((y - x + 540) % 360.0) - 180.0;
+      return (x + d / 2.0) % 360.0;
+    }
+    final lons = <double>[];
+    for (final k in bodyKeys) {
+      lons.add(mid(a.body(k).lon, b.body(k).lon));
+    }
+    final houses = <double>[];
+    for (var i = 0; i < 12; i++) {
+      houses.add(mid(a.houses[i], b.houses[i]));
+    }
+    return Chart.fromLons(a.input, lons, houses);
+  }
 
   // --- menus ------------------------------------------------------------
 
@@ -405,6 +431,408 @@ class _ChartListScreenState extends State<ChartListScreen> {
     );
   }
 
+  // --- icon menus ---------------------------------------------------------
+
+  void _openViewMenu() {
+    void set(_HomeView v) {
+      Navigator.pop(context);
+      setState(() => _view = v);
+    }
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: kCard,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Режимы просмотра',
+                  style: TextStyle(
+                      color: kAccent,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600)),
+            ),
+            ListTile(
+                leading: const Icon(Icons.star, color: kAccent),
+                title: const Text('Карта 1',
+                    style: TextStyle(color: kText)),
+                onTap: () => set(_HomeView.solo1)),
+            ListTile(
+                leading: const Icon(Icons.star_outline, color: kMuted),
+                title: const Text('Карта 2',
+                    style: TextStyle(color: kText)),
+                onTap: () => set(_HomeView.solo2)),
+            ListTile(
+                leading: const Icon(Icons.layers, color: kAccent),
+                title: const Text('Совмещённая карта',
+                    style: TextStyle(color: kText)),
+                onTap: () => set(_HomeView.overlay)),
+            ListTile(
+                leading: const Icon(Icons.merge, color: kAccent),
+                title: const Text('Композитная карта',
+                    style: TextStyle(color: kText)),
+                subtitle: const Text('середина планет и домов двух карт',
+                    style: TextStyle(color: kMuted, fontSize: 12)),
+                onTap: () => set(_HomeView.composite)),
+            ListTile(
+                leading: const Icon(Icons.tune, color: kMuted),
+                title: const Text('Настройки вида карты',
+                    style: TextStyle(color: kText)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text('Настройки вида — в разработке')));
+                }),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _openStubMenu() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: kCard,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Ещё',
+                  style: TextStyle(
+                      color: kAccent,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600)),
+            ),
+            ListTile(
+              leading: const Icon(Icons.hourglass_empty, color: kMuted),
+              title: const Text('Раздел в разработке',
+                  style: TextStyle(color: kMuted)),
+              onTap: () => Navigator.pop(ctx),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _openAnalysisMenu() {
+    final (chart1, moment1) = _wheel1();
+    final saved = _primarySaved();
+    void openTab(int idx) {
+      Navigator.pop(context);
+      if (saved == null) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Сохраните карту, чтобы открыть разделы.')));
+        return;
+      }
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) =>
+                  ChartDetailScreen(chart: saved, initialTab: idx)));
+    }
+    void showSheet(Widget Function() w) {
+      Navigator.pop(context);
+      showModalBottomSheet(
+          context: context,
+          backgroundColor: kCard,
+          isScrollControlled: true,
+          builder: (ctx) => SafeArea(child: w()));
+    }
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: kCard,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Разделы карты',
+                  style: TextStyle(
+                      color: kAccent,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600)),
+            ),
+            ListTile(
+                leading: const Icon(Icons.brightness_2, color: kAccent),
+                title: const Text('Планеты',
+                    style: TextStyle(color: kText)),
+                onTap: () => openTab(1)),
+            ListTile(
+                leading: const Icon(Icons.grid_on, color: kAccent),
+                title: const Text('Дома',
+                    style: TextStyle(color: kText)),
+                onTap: () => openTab(2)),
+            ListTile(
+                leading: const Icon(Icons.timeline, color: kAccent),
+                title: const Text('Аспекты',
+                    style: TextStyle(color: kText)),
+                onTap: () => openTab(3)),
+            ListTile(
+                leading: const Icon(Icons.explore, color: kAccent),
+                title: const Text('Транзиты',
+                    style: TextStyle(color: kText)),
+                onTap: () => openTab(4)),
+            ListTile(
+                leading: const Icon(Icons.verified, color: kAccent),
+                title: const Text('Достоинства планет',
+                    style: TextStyle(color: kText)),
+                onTap: () => showSheet(() => _dignitiesBody(chart1))),
+            ListTile(
+                leading: const Icon(Icons.history, color: kAccent),
+                title: const Text('Планетарные периоды',
+                    style: TextStyle(color: kText)),
+                onTap: () => showSheet(() => _firdariaBody(true))),
+            ListTile(
+                leading: const Icon(Icons.history_toggle_off,
+                    color: kAccent),
+                title: const Text('Планетарные периоды (текущее время)',
+                    style: TextStyle(color: kText)),
+                onTap: () => showSheet(() => _firdariaBody(false))),
+            ListTile(
+                leading: const Icon(Icons.star_half, color: kAccent),
+                title: const Text('Звёзды',
+                    style: TextStyle(color: kText)),
+                subtitle: const Text(
+                    'неподвижные звёзды в соединении с планетами',
+                    style: TextStyle(color: kMuted, fontSize: 12)),
+                onTap: () => showSheet(() => _starsBody(chart1, moment1))),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _dignitiesBody(Chart c) {
+    return StatefulBuilder(builder: (ctx, _) => ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(16),
+          children: [
+            const Text('Достоинства планет',
+                style: TextStyle(
+                    color: kAccent,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            for (final b in c.bodies)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(children: [
+                  SizedBox(
+                      width: 90,
+                      child: Text(b.nameRu,
+                          style: const TextStyle(color: kText))),
+                  Expanded(
+                      child: Text(
+                          '${signsRu[(b.lon ~/ 30) % 12]}  '
+                          '${formatDegree(b.lon)}  ·  '
+                          '${dignityStatus(b.key, (b.lon ~/ 30) % 12)}',
+                          style: const TextStyle(color: kMuted))),
+                ]),
+              ),
+          ],
+        ));
+  }
+
+  Widget _firdariaBody(bool fromBirth) {
+    final (chart1, moment1) = _wheel1();
+    final saved = _primarySaved();
+    final birth = saved == null
+        ? DateTime.now()
+        : DateTime(saved.year, saved.month, saved.day, saved.hour,
+            saved.minute);
+    var variant = FirdariaVariant.hand;
+    return StatefulBuilder(builder: (ctx, setSheet) {
+      final base = fromBirth ? birth : moment1;
+      final periods = firdaria(base, variant, lat: _lat(), lonEast: _lon());
+      String fmt(DateTime t) =>
+          '${t.day.toString().padLeft(2, '0')}.'
+          '${t.month.toString().padLeft(2, '0')}.'
+          '${t.year}';
+      return ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(fromBirth ? 'Планетарные периоды (от рождения)'
+              : 'Планетарные периоды (от текущего момента)',
+              style: const TextStyle(
+                  color: kAccent,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              for (final v in FirdariaVariant.values)
+                ChoiceChip(
+                  label: Text(kFirdariaVariantNames[v]!,
+                      style: const TextStyle(
+                          color: kText, fontSize: 12)),
+                  selected: variant == v,
+                  visualDensity: VisualDensity.compact,
+                  backgroundColor: kCard,
+                  selectedColor: kAccent.withValues(alpha: 0.25),
+                  side: const BorderSide(color: kMuted),
+                  onSelected: (_) => setSheet(() => variant = v),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          for (final p in periods)
+            Padding(
+              padding: EdgeInsets.only(
+                  left: p.isMajor ? 0 : 16, top: p.isMajor ? 6 : 2),
+              child: Text(
+                  '${p.isMajor ? '◆ ' : '   '}${p.ruler}:  '
+                  '${fmt(p.start)} — ${fmt(p.end)}',
+                  style: TextStyle(
+                      color: p.isMajor ? kText : kMuted,
+                      fontSize: p.isMajor ? 14 : 12)),
+            ),
+        ],
+      );
+    });
+  }
+
+  Widget _starsBody(Chart c, DateTime moment) {
+    final planets = {for (final b in c.bodies) b.nameRu: b.lon};
+    final conj = findStarConjunctions(planets, moment.year);
+    return ListView(
+      shrinkWrap: true,
+      padding: const EdgeInsets.all(16),
+      children: [
+        const Text('Звёзды: соединения с планетами',
+            style: TextStyle(
+                color: kAccent,
+                fontSize: 18,
+                fontWeight: FontWeight.w600)),
+        const SizedBox(height: 4),
+        const Text('орбис 1°', style: TextStyle(color: kMuted, fontSize: 12)),
+        const SizedBox(height: 8),
+        if (conj.isEmpty)
+          const Text('Нет соединений планет со звёздами в орбисе 1°.',
+              style: TextStyle(color: kMuted)),
+        for (final sc in conj)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text(
+                '${sc.star.name}  ·  ${signsRu[(sc.lon ~/ 30) % 12]}  '
+                '${formatDegree(sc.lon)}  ·  ${sc.planet}  '
+                '(орб ${sc.orb.toStringAsFixed(1)}°)',
+                style: const TextStyle(color: kText, fontSize: 13)),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _pickCity() async {
+    final all = await CitySearch.loadOffline();
+    if (!mounted) return;
+    final controller = TextEditingController();
+    var online = <City>[];
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor: kCard,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: StatefulBuilder(
+          builder: (ctx, setSheet) {
+            final results = CitySearch.searchOffline(
+                all, controller.text);
+            return Padding(
+              padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(ctx).viewInsets.bottom),
+              child: SizedBox(
+                height: MediaQuery.of(ctx).size.height * 0.7,
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Row(children: [
+                        Expanded(
+                          child: TextField(
+                            controller: controller,
+                            autofocus: true,
+                            style: const TextStyle(color: kText),
+                            decoration: const InputDecoration(
+                              hintText: 'Город...',
+                              hintStyle: TextStyle(color: kMuted),
+                              border: OutlineInputBorder(),
+                            ),
+                            onChanged: (_) => setSheet(() {}),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          icon: const Icon(Icons.search, color: kAccent),
+                          onPressed: () async {
+                            final res = await CitySearch.searchOnline(
+                                controller.text);
+                            setSheet(() => online = res);
+                          },
+                        ),
+                      ]),
+                    ),
+                    Expanded(
+                      child: ListView(
+                        children: [
+                          for (final c in results)
+                            ListTile(
+                              dense: true,
+                              title: Text(c.name,
+                                  style: const TextStyle(
+                                      color: kText, fontSize: 15)),
+                              subtitle: Text(
+                                  '${c.lat.toStringAsFixed(2)}  '
+                                  '${c.lon.toStringAsFixed(2)}',
+                                  style: const TextStyle(
+                                      color: kMuted, fontSize: 12)),
+                              onTap: () {
+                                setState(() => _customPlace = (
+                                    name: c.name,
+                                    lat: c.lat,
+                                    lon: c.lon));
+                                Navigator.pop(ctx);
+                              },
+                            ),
+                          for (final c in online)
+                            ListTile(
+                              dense: true,
+                              leading: const Icon(Icons.cloud,
+                                  size: 16, color: kMuted),
+                              title: Text(c.name,
+                                  style: const TextStyle(
+                                      color: kText, fontSize: 15)),
+                              onTap: () {
+                                setState(() => _customPlace = (
+                                    name: c.name,
+                                    lat: c.lat,
+                                    lon: c.lon));
+                                Navigator.pop(ctx);
+                              },
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   // --- widgets -----------------------------------------------------------
 
   Widget _segChip(String label, bool on, VoidCallback onTap) =>
@@ -482,6 +910,9 @@ class _ChartListScreenState extends State<ChartListScreen> {
                 chart1.bodies.map((b) => b.lon).toList()),
             baseAsp: false,
             drag: (dy) => swipe1(_unit, dy));
+      case _HomeView.composite:
+        body = wheel(_composite(chart1, chart2),
+            drag: (dy) => swipe1(_unit, dy));
       case _HomeView.both:
         body = LayoutBuilder(builder: (context, cons) {
           final wide = cons.maxWidth >= 560;
@@ -542,6 +973,21 @@ class _ChartListScreenState extends State<ChartListScreen> {
           title: const Text('ASTRO_ORACLE'),
           actions: [
             IconButton(
+              icon: const Icon(Icons.layers, color: kAccent),
+              tooltip: 'Режимы просмотра',
+              onPressed: _openViewMenu,
+            ),
+            IconButton(
+              icon: const Icon(Icons.insights, color: kAccent),
+              tooltip: 'Разделы карты',
+              onPressed: _openAnalysisMenu,
+            ),
+            IconButton(
+              icon: const Icon(Icons.more_horiz, color: kAccent),
+              tooltip: 'Ещё',
+              onPressed: _openStubMenu,
+            ),
+            IconButton(
               icon: const Icon(Icons.menu, color: kAccent),
               tooltip: 'Мои карты',
               onPressed: _openMenu,
@@ -565,9 +1011,14 @@ class _ChartListScreenState extends State<ChartListScreen> {
                       onArrow: _view == _HomeView.solo2 ? arrow2 : arrow1,
                     ),
                   ),
-                  Text(_place(),
-                      style: const TextStyle(
-                          color: kMuted, fontSize: 14)),
+                  GestureDetector(
+                    onTap: _pickCity,
+                    child: Text(_place(),
+                        style: const TextStyle(
+                            color: kMuted, fontSize: 14,
+                            decoration: TextDecoration.underline,
+                            decorationColor: kMuted)),
+                  ),
                 ],
               ),
             ),
@@ -577,17 +1028,6 @@ class _ChartListScreenState extends State<ChartListScreen> {
                 spacing: 6,
                 runSpacing: 4,
                 children: [
-                  _segChip('Карта 1', _view == _HomeView.solo1,
-                      () => setState(() => _view = _HomeView.solo1)),
-                  _segChip('Карта 2', _view == _HomeView.solo2,
-                      () => setState(() => _view = _HomeView.solo2)),
-                  _segChip('Обе', _view == _HomeView.both,
-                      () => setState(() => _view = _HomeView.both)),
-                  _segChip(
-                      'Совмещение',
-                      _view == _HomeView.overlay,
-                      () => setState(() => _view = _HomeView.overlay)),
-                  const SizedBox(width: 8),
                   _segChip('Карта 1: ${_slotLabel(_slot1)}', false,
                       _pickSlot1),
                   _segChip(

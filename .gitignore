@@ -6,3 +6,5 @@ app/android/
 .idea/
 *.iml
 .DS_Store
+dart-sdk/
+dartsdk.zip

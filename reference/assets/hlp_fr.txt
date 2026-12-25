@@ -1,0 +1,268 @@
+[1,0]
+Heure et le lieu de la carte peuvent être facilement modifiées à tout moment: cliquez sur la chaîne du temps, alors les mouvements verticaux le long de l'écran changeront la date ou le lieu, les mouvements horizontaux sélectionnera l'élément (année, mois, etc) pour faire varier. Double click sur la barre de temps affiche un menu qui permet de sauvegarder et d'ouvrir les cartes, de montrer clavier pour saisir le temps et coordonnées, pour rechercher les coordonnées d'une ville dans l'Internet, pour sélectionner le fuseau horaire et base de données actuelle.  Bases de données dans le format de QuickChart et ZET sont pris en charge. {AMettre les fichiers de base de données (* .qck et *.zbs) dans le dossier Android/data/com.semnon.astrovfr}{IMettre les fichiers de base de données (*.qck et *.zbs) dans le dossier de l'application.}
+
+Pour créer un thème natal, entrée l'heure et le lieu, puis enregistrez le thème. Pour entrer des données natales, vous pouvez utiliser le clavier, qui est accessible depuis le menu en double-cliquant sur la barre de temps.
+
+Le graphique peut être étendu par le mouvement le long du rayon de la carte. Touchez le symbole de planète ou de la ligne d'aspect pour voir les informations à ce sujet (moment de aspect exact,  ingressions des planètes, aspects aux cuspides des maisons). Un double-clic sur un signe permet d'aller à l'heure de l'ingression/exacte et de rechercher l'interprétation dans l'Internet.
+
+Deux premières icônes de la barre supérieure permettent de sélectionner le type de carte astrologique ou une table. Le texte descriptif est fourni pour chaque type dans le menu de l'application. Icône à la droite ouvre le menu principal, ce qui permet de sélectionner les planètes, les aspects, système de maisons, type de Zodiac et de modifier les paramètres généraux. Les paramètres comprennent l'emplacement actuel utilisé pour les transits. Elle peut être réglée à l'emplacement actuel de la carte. Menu des planètes permet également d'afficher antiscia sur l'anneau de planètes. Menu des aspects peut afficher antiscia et parallèles de déclinaison comme des arcs entre les planètes.
+
+Coin supérieur droit de la carte indique l'emplacement. Appuyez sur cette zone pour sélectionner une ville dans l'histoire de la recherche. Pour thème natal, l'option pour le carte local est disponible. Il vous permet d'utiliser le fuseau horaire de thème astrologique natal plutôt que fuseau horaire de l'autre ville.
+
+Coin inférieur gauche du graphique indique le jour lunaire, le système de la maison et le type de Zodiac. Toucher sur cette zone affiche le calendrier des aspects et ingressions. Double toucher sur le signe de Lune dans le thème pour accéder au calendrier des jours lunaires du présent mois.
+
+Espace pour la table à côté de la carte peut être augmentée en tirant sur la zone entre la table et la carte vers le haut (seulement dans l'orientation verticale).
+
+[0,50]
+AstroVizor est une application pour les calculs astrologiques. Il peut créer des thèmes natal (transit, synastrie), des tableaux des planètes et des aspects. Il peut rechercher des interprétations des éléments du thème dans l'Internet.
+
+La version gratuite du programme peut afficher une carte simple (natal ou transit). Il inclut:
+- Cartes simples (natals et transit). Pour créer une carte natal, entrer l'heure et l'emplacement, puis enregistrez la carte.
+- Cartes et tableaux peuvent être mis à l'échelle (avec 2 doigts geste);
+- Il est possible d'enregistrer et d'ouvrir des cartes. Bases de données dans le format de QuickChart et ZET sont pris en charge.
+- Zodiaque tropical et sidéral; 
+- Astéroïdes Cérès, Pallas, Junon, Vesta, Chiron;
+- Noeuds lunaires et Lilith (Lune noire), moyennes et vrais;
+- Moment de aspect exact,  ingressions des planètes;
+- Rechercher des interprétations dans l'Internet (sur le double-cliquez sur le signe de la planète ou de la ligne d'aspect).
+- Jours lunaires et les heures planétaires.
+- Coordonnées de 36000 villes de la base de données geonames.org.
+
+La version complète est activée par l'abonnement avec paiement mensuel (période de 7 jours d'essai gratuit), ou  {Apour un an par paiement unique}{Ipar l'abonnement annuel (aucune période d'essai)}. Il peut fonctionner avec deux cartes, la carte de base (Carte 1), qui est un thème natal ou transit, et la carte secondaire (Carte 2) qui pourrait être une carte natale (synastrie), le transit, le retour, direction ou progression.
+
+La version complète a les capacités suivantes:
+- Cartes simples et doubles;
+- 17 centaures (astéroïdes entre Saturne et Neptune), 23 astéroïdes trans-neptuniens; 
+- 16 systèmes de la maison; 
+- 19 aspects, orbes peuvent être définies pour les cartes simples et doubles de façon indépendante;
+- Réglage de la table des planètes pour afficher des données astronomiques et les dominateurs du signe (décan, terme, degré);
+- Les points arabe: Fortune, d'autres peuvent être définies par un utilisateur;
+- Antiscia, parallèles de déclinaison;
+- Mi-points;
+- Étoiles fixes: Conjonctions et aspects des planètes, parans, directions vers les angles;
+- Analyse de synastrie;
+- Firdaria, vimshottari dasha;
+- Directions symboliques, zodiacale et équatoriale; 
+- Thème héliocentrique,  planétocentrique;
+- Progressions (directions secondaires); 
+- Les retours solaires et lunaires;
+- Les retours planétaires, retour partiel à une autre planète ou à une maison cuspide;
+-  Thème composite, thème Davison pour un groupe de personnes. Double-cliquez sur la boîte de temps pour modifier la liste des personnes dans le thème. Il est également possible de copier ce thème dans le Carte 1, puis étudier sa compatibilité avec une personne ou transit.
+- Calendrier des aspects et ingressions pour la période de 1 jour, 1 semaine, 1 mois. Il travaille également pour des directions et des progressions.
+
+[0,51]
+4.4 Comètes brillantes des XXe et XXIe siècles.
+4.3 Analyse du thème natal selon les méthodes de l'Académie Astrologique de Saint-Pétersbourg.
+4.2 Techniques jyotish : vargas, shadbala, dashas.
+4.1 Dignités des planètes.
+4.0 Éclipses ; Lilith interpolée; formules pour les parties arabes.
+3.9 Nœuds et absides planétaires; couleurs d'arrière-plan du graphique ; ne montrant que les aspects natals dans le carte 2 et le carte double ; ensembles de planètes et les maisons séparés pour le carte 2.
+3.8 Étoiles dans le calendrier, transition vers les événements du calendrier ; réglage de la vitesse des directions et des progressions.
+3.7 Remarques sur le thème natal.
+3.6 Couleurs des planètes dans le thème ; parallèles des planètes dans le calendrier. 
+3.5 Comètes brillantes des dernières années; on peut ajouter des astéroïdes et des comètes à partir du serveur de la NASA. 
+3.4 Carte du ciel (sur l'écran Étoiles du menu Tables); zodiaque sidéral avec ayanamsa personnalisé.
+3.3 Le calcul des positions planétaires est étendu à 9999 BC - 9999AD. La précision de la position est de 1" pour 1900-2039 et de 1' pour les autres dates.
+3.2 Angles et points dans le menu "Planètes"; aphèse zodiacale et décennales dans le menu "Périodes planétaires".
+3.1 Coordonnées de 36000 villes de la base de données geonames.org (à partir du menu appelé en double-cliquant sur la barre de temps). Pour les longs menus, utilisez le mouvement de deux doigts pour un défilement rapide.
+3.0 Direction primaire.
+2.95 Affichage des conjonctions. Ajuster les couleurs des aspects. Cliquer sur la table à côté de la carte vous permet de sélectionner le contenu de cette table.
+2.9 Ensembles de planètes et ensembles d'aspects. Pour un ensemble d'aspects on peut utiliser des orbes simples selon les aspects ou les orbes selon l'aspect et la planète. Changez l'ensemble des planètes et des aspects par un clic dans le coin inférieur droit de la carte. Réglage de l'apparence de la carte.
+2.8 Étoiles fixes: Conjonctions et aspects des planètes, parans, directions vers les angles.
+2.7 La table à côté de la carte peut être personnalisé. Espace pour cette table peut être augmentée en tirant sur la zone entre la table et la carte vers le haut (seulement dans l'orientation verticale).
+2.6 Les retours planétaires, retour partiel à une autre planète ou à une cuspide de maison.
+2.5 Calendrier des aspects et ingressions; chaînes de planètes.
+2.4 Mi-points; thème héliocentrique (dans le menu Zodiac); Échelle de 30 degrés; tables peuvent être remis à l'échelle par le mouvement des deux doigts.
+2.3 Nouveaux Astéroïdes (centaures, objets transneptuniens). Réglage de la table des planètes pour afficher des données astronomiques et les dominateurs du signe (décan, terme, degré).
+2.2 Thèmes harmoniques (dans le menu Zodiac); Vimshottari Dasha (avec Firdaria); Analyse de Synastrie.
+2.1 Le texte descriptif est fourni pour chaque type dans le menu de l'application. Statistiques par hémisphères, des éléments, des maisons.
+2.0. Thème composite, thème Davison pour un groupe de personnes. Double-cliquez sur la boîte de temps pour modifier la liste des personnes dans le thème.
+1.9. Databases in the format of Quick*Chart (*.qck) and ZET (*.zbs). 
+1.8. Arabian points (Lots);  planets of Uranian astrology; houses can be switched off; system of equal houses from a planet.
+1.7. Time of exact aspect (or refranation), displayed when touching the aspect line.
+1.6. Aspects to the house cusps (displayed when you touch the house sign on the chart).
+1.5. Ingressions of planets into signs (into natal houses in dual charts), they are displayed when you touch the symbol of the planet on the chart. Double tap allows to go to the moment of ingression;
+  Full version can be activated for one year by single payment (without subscription).
+1.4. Jours lunaires, noeuds lunaires et la Lune noire vrai.
+1.3. Full version can be activated by subscription (in the menu of the application).
+5 asteroids, Lunar nodes, Lilith are available in the free version.
+
+[0,52]
+Ici vous pouvez mettre des fichiers supplémentaires
+avec des bases de données astrologiques et des textes
+interprétatifs. Si les fichiers sont dans l'archive zip,
+décompressez-les d'abord.
+
+Les bases de données sont prises en charge sous le format
+QuickChart (fichiers *.qck) et ZET (fichiers *.zbs).
+Pour accéder à la base de données à partir d'AstroVizor,
+double-cliquez sur la barre de temps, sélectionnez
+l'élément "Base de données" et choisissez le fichier
+de données. Après cela, vous pouvez enregistrer et ouvrir
+des cartes dans cette base de données à l'aide du menu
+qui s'ouvre en double-cliquant sur la barre de temps.
+
+On peut ajouter ici des textes interprétatifs (fichiers *.txt)
+marqués avec le format du programme ZET. Pour les utiliser,
+double-cliquez sur le signe de la planète ou de la maison,
+ou ligne d'aspect dans la carte astrologique. Une boîte
+apparaîtra avec le bouton nommé "Textes", ainsi que les liens
+pour la recherche sur Internet.
+
+Les dossiers imbriqués sont pris en charge pour les bases
+de données et les textes.
+
+[0,53]
+Vous pouvez installer AstroVizor gratuitement, mais la version gratuite a des fonctionnalités limitées. La fonctionnalité complète est déverrouillée en activant l'option "Version complète". La fonctionnalité des versions gratuites et complètes est répertoriée dans le menu "Aide" (dans le menu de l'application). La version complète est activée par abonnement avec des paiements mensuels ou annuels. L'abonnement mensuel a 7 jours de période d'essai gratuit, l'abonnement annuel n'a pas de période d'essai. Les abonnements mensuels et annuels offrent la même fonctionnalité.
+
+Le prix de l'abonnement est indiqué dans le menu "Version complète". Le paiement sera facturé au compte iTunes à la confirmation de l'achat. L'abonnement se renouvelle automatiquement à moins que le renouvellement automatique soit désactivé au moins 24 heures avant la fin de la période en cours. Le compte sera facturé pour le renouvellement dans les 24 heures précédant la fin de la période en cours, le coût du renouvellement est indiqué dans le menu "Version complète".
+
+[0,63]
+Vous pouvez installer AstroVizor gratuitement, mais la version gratuite a des fonctionnalités limitées. La fonctionnalité complète est déverrouillée en activant l'option "Version complète". La fonctionnalité des versions gratuite et complète est répertoriée dans le menu "Aide" (à partir du menu de l'application).
+
+La version complète est activée par abonnement avec paiements mensuels automatiques ou par paiement pour un an. L'abonnement mensuel a 7 jours de période d'essai gratuite lorsque vous l'activez pour la première fois. L'abonnement peut être annulé à tout moment, y compris la période d'essai gratuite, dans l'application Google Play Store. Le paiement pour un an ne se répète pas automatiquement. Les paiements mensuels et annuels offrent la même fonctionnalité.
+
+Le prix de l'abonnement et du paiement d'un an est indiqué dans le menu "Version complète". L'obtention de ces informations par le réseau peut prendre un certain temps. 
+
+[0,64]
+Vous pouvez installer AstroVizor gratuitement, mais la version gratuite a des fonctionnalités limitées. La fonctionnalité complète est déverrouillée en activant l'option "Version complète". La fonctionnalité des versions gratuite et complète est répertoriée dans le menu "Aide" (à partir du menu de l'application).
+
+La version complète est activée par abonnement avec des paiements mensuels ou annuels automatiques. L'abonnement peut être annulé à tout moment dans l'application AppGallery (à côté des modes de paiement). Les abonnements mensuels et annuels offrent les mêmes fonctionnalités.
+
+Le prix de l'abonnement et du paiement d'un an est indiqué dans le menu "Version complète". L'obtention de ces informations par le réseau peut prendre un certain temps. 
+
+[0,65]
+You can install AstroVizor free of charge, but the free version has limited functionality. Complete functionality is unlocked by activating the "Full version" option. Functionality of the free and full versions is listed in the "Help" menu (from the application menu). 
+
+Full version is activated by subscription with automatic monthly or yearly payments. Monthly subscription has 7 days of free trial period when you activate it for the first time. Subscription can be cancelled at any time including the free trial period, in the RuStore app. Both monthly and yearly payments provide the same functionality.
+
+Price of subscription and one year payment is indicated in the "Full version" menu. It could take some time for this information to be obtained by the network.
+
+[0,66]
+You can install AstroVizor free of charge, but the free version has limited functionality. Complete functionality is unlocked by activating the "Full version" option. Functionality of the free and full versions is listed in the "Help" menu (from the application menu).
+
+A one-time payment (without automatic renewal) is made through the Robokassa online payment service. The price is indicated in Russian rubles, including payments from other countries. Prices are listed on the website astrovizor.ru.
+
+The Full Version can only be activated on the device used for the payment. Activation is lost if the device is lost, damaged, or reset to factory settings. Activation cannot be transferred to other devices.
+
+[0,54]
+Personal data
+
+AstroVizor allows to save the data related to the chart, this data includes person's name, date and time of birth, and location of birth (name, longitude, latitude, time zone). This data is stored in the file astrovizor.zbs in {IiTunes shared folder}{Athe application private folder}. This file is not encrypted, it is a plain text document. The user can add other astrological data files in the QuickChart format (*.qck files) or in the ZET format (*.zbs files). AstroVizor uses this data to recreate astrological charts by the recorded person's birth data. The present data in Chart 1 (base chart) and Chart 2 (background chart) is stored in the application private folder (the history is not stored) and is used to recreate charts at the next program start. AstroVizor does not transmit this data to the application developer or to the third parties.
+
+AstroVizor does not collect, store or transmit personal data except the operations mentioned above.
+
+Getting the user's location
+
+AstroVizor can use current user's location to create the transit charts. By default, last known location is used, so the location is not determined at each application run. Current location can be altered in the menu "Default location" (from the "Settings" submenu of the application main menu), it allows to update location from the GPS or network services, or to use the location of the present chart as the current location. In the latter case AstroVizor will not get user's current location. AstroVizor stores the default location for transit charts in private folder, the history of locations is not strored. Information on the user location is not transmitted to developer or third parties.
+
+[2,0]
+Carte 2 peut être utilisé pour un autre thème natal ou transit. Il peut également être utilisé comme thème de progressions ou direction, de retour solaire ou lunaire. Double-cliquez sur la barre de temps et sélectionnez Carte dérivé. Les données natales de ce thème dérivée devraient être définies dans la Carte 1.
+
+Directions (les directions symbolique). Toutes les planètes et les cuspides des maisons sont déplacés vers l'avant à une vitesse moyenne, qui pourrait être: 1 degré par an; ou 59'08 "- l'arc Naibod; arc solaire quotidienne; 30 degrés par an; 360 degrés par an (des directions symboliques dans le retour solaire). On peut choisir des directions zodiacales long de l'écliptique et directions équatoriales le long de équateur céleste. Il est également possible de déplacer les cuspides des maisons de la même manière que les planètes, ou de calculer maisons de la position du MC.
+
+Progressions (progressions secondaires) sont basées sur la théorie selon laquelle un jour après la naissance correspond à une année de vie. Pour le calcul des cuspides de maisons, il ya plusieurs options: maisons rapides - MC se déplace à 361 degrés par an; ou 1 degré par an; ou de l'arc solaire quotidienne par an; ou arc de Naibod par an. MC peut être déplacé par l'arc de longitude zodiacal ou par l'arc de l'ascension droite.
+
+Retour du soleil, le retour de la Lune et les retours des planètes. Pour le cas des retours des planètes, vous pouvez sélectionner la planète de retour, le point de retour en tant que une planète ou d'cuspide de la maison du thème natal,  et l'harmonique. Si vous avez besoin seulement conjonctions avec le point natal utiliser l'harmonique 1, pour les retours à des intervalles de 30 degrés - harmoniques 12.
+
+[2,21]
+Les directions primaires sont l'ancienne méthode de prévision astrologique, basée sur le mouvement des planètes par rapport à l'horizon dans les premières heures de la vie humaine. On suppose qu'une année de vie correspond à la rotation de la sphère céleste d'un degré, ce qui prend 4 minutes de temps réel. Selon cette méthode, les événements de la vie se produisent quand une planète croise un méridien ou un horizon, et aussi lorsqu'il s'agit d'une position occupée à la naissance par une autre planète.
+
+Pour calculer les directions primaires, sélectionnez Carte 2 ou Carte double, double-cliquez sur la barre de temps pour ouvrir le menu, où vous sélectionnez Carte dérivé, puis Direction primaire. Carte 2 montre le mouvement des planètes et des signes zodiacaux à travers les maisons de l'horoscope. Ici, le plus grand intérêt est représenté par les conjonctions de planètes à points angulaires. Carte double montre le mouvement des planètes par rapport à leurs positions natales. Voici les aspects dessinés qui sont calculés à travers les positions des planètes dans les maisons.
+
+Le menu Carte dérivé contient également un menu de paramètres pour les directions primaires. Il vous permet de sélectionner la clé pour les directions et quelques options:
+Sans latitude, nous utilisons la projection de la position de la planète sur l'écliptique. C'est la direction dite du zodiaque. Les directions, en tenant compte de la latitude, sont appelées mundanes. Dans ce cas, les positions des planètes natales dans les maisons seront repoussées des positions des projections zodiacales.
+Le mouvement des planètes - prendre en compte le changement dans les coordonnées des planètes avec le temps. La signification principale est pour la lune.
+La direction inverse est la rotation de la sphère céleste dans la direction opposée. Cela correspond aux positions des planètes avant la naissance d'une personne.
+
+[3,0]
+Carte double affiche les données de la Carte 1 dans la bague intérieure et les données de la Carte 2 dans l'anneau externe. Cela peut être un thème transit, synastry, direction/progression ou retour en fonction du contenu de Carte 1 et Carte 2. Habituellement, le heure de Carte 2 est affiché dans la barre de temps, il peut être commuté au Carte 1 dans le menu Cartes.
+
+[5,0]
+
+Carte composite est calculée en prenant les longitudes moyennes de la même planète des membres du groupe; ou en tant que point médian de l'arc court entre les mêmes planètes dans le cas de deux individus. MC est calculé de la même façon, d'autres cuspides sont dérivés de MC et de l'emplacement de la moyenne.
+
+Carte Davison est calculé pour le temps moyenne et moyenne emplacement des individus.
+
+Cartes coalescence sont similaires aux cartes composites sauf qu'ils sont basés sur les harmoniques plutôt que les points médians. Ils peuvent être calculés que pour deux personnes.
+
+Les données natales pour deux personnes devraient être fixés dans la Carte 1 et la Carte 2. Quand une carte composite est créé, double-cliquez sur la barre de temps pour choisir l'un des 3 types de carte composite, et d'ajouter des personnes dans le groupe. Il est également possible de copier thème composite dans la Carte 1, puis étudier sa compatibilité avec une personne ou transit.
+
+[0,1]
+Le tableau montre diverses données astronomiques et astrologiques pour les planètes et les cuspides des maisons. Les colonnes peuvent être personnalisés par le menu des paramètres (la troisième icône de la droite sur la barre du haut). Les données suivantes peuvent être affichées:
+- Longitude et la latitude dans le système de coordonnées écliptique;
+- L'ascension droite, déclinaison, angle horaire, l'ascension oblique dans le système de coordonnées équatorial;
+- L'altitude et l'azimut dans le système de coordonnées horizontal;
+- Nakshatra (aussi connu comme demeures lunaire), pada (subdivision de nakshatra), et le dirigeant de nakshatra;
+- Les dirigeants du signe zodiacal et ses subdivisions (décans, termes, degrés);
+- Novenarium et Duodenariam sont les signes du zodiaque dans lequel la planète se trouve dans le 9ème et 12ème harmoniques.
+
+Le menu permet de choisir le système de domination pour les triplicités, décans, les modalités et degrés.
+
+[3,1]
+Ce tableau montre la position des planètes d'une Carte dans les maisons de autre Carte.
+
+[0,2]
+Table des aspects.
+Les valeurs indiquent la distance angulaire entre les planètes. Le signe "+" signifie que la distance augmente, le signe "-" signifie que la distance diminue.
+
+Le signe "+" après le signe d'aspect signifie que cela est un aspect convergente, la signe "-" désigne un aspect divergent. L'indice "R" signifie "Refranation", qui est un aspect commence à se dissoudre avant de devenir exacte. Le chanter "A" est utilisé pour antiscion, et "||" pour parallèle de déclinaison. Signes traversés sont utilisés pour les contre-antiscion et contre-parallèle.
+
+[0,3]
+Persique Firdar (Firdaria) sont des périodes de la vie qui relèvent de gouvernance des planètes comme chronocrators (donneurs de vie). Une technique médiévale attribué aux Perses.
+
+Chaldéenne Firdar diffère du persan que le dirigeant de la première période est la planète-chef d'un signe sur un ascendant, et la durée de la première période est réduite proportionnellement à la position d'une planète-chef d'un ascendant dans ce signe.
+
+Vimshottari Dasha est une technique de prévision dans l'astrologie védique. Il est basé sur une comparaison des périodes de la vie de l'indigène avec certaines planètes.
+
+L'aphèse zodiacale (relâchement) et les décennales sont des périodes planétaires de l'astrologie hellénistique.
+
+Cliquez sur une ligne pour voir les sous-périodes.
+
+[0,4]
+Liens d'éléments de maisons.
+
+Éléments d'une maison sont les planètes dans cette maison et les dirigeants de cette maison. Liens de deux maisons sont des aspects angulaires entre leurs éléments et les planètes qui sont des éléments des deux maisons. Si une planète est un élément d'une maison par la position et aussi par domination, il est compté deux fois. Au moins trois des liens entre les deux maisons sont nécessaires pour les relier de manière fiable.
+
+Les valeurs dans la cellule du tableau indiquent le nombre de liens formés par les aspects positifs (Trigones, sextiles), les aspects négatifs (oppositions, places), les conjonctions (y compris des planètes qui sont des éléments de deux maisons), et le montant total. Numéros de moins de 3 sont affichées en gris.
+
+Cliquez sur la cellule pour voir l'ensemble des liens.
+
+Interprétations de liens sont les combinaisons de significations de maisons, des exemples pourraient être: I + III: facile à entrer en contact, de commencer une relation; II + III: bénéfice sur les ventes; II + XII: le revenu de la créativité, l'art, la psychologie; III + VII: mesure de trouver un langage commun avec d'autres personnes; IV + IX: possible relocalisation dans un autre pays.
+
+[3,4]
+Dans la Carte double, liens de maisons sont calculés comme des aspects angulaires entre les éléments des maisons de deux cartes et comme la position des éléments de maisons d'une carte dans les maisons de l'autre carte. Si Carte 2 est le thème natal (pour cela, vous devez le sauvegarder), ses éléments sont calculés comme d'habitude. Si Carte 2 est un thème de transit (progression, direction), les planètes en elle sont considérés comme les éléments des mêmes maisons comme elles sont dans le Carte 1, les positions des planètes natales dans les maisons du Carte 2 ne sont pas prises en compte.
+
+[0,5]
+Cette simple technique d'analyse de synastrie est développé par l'Académie de Saint-Pétersbourg de l'astrologie (auteur est S.V.Shestopalov). Il est basé sur l'étude de 1800 couples mariés. Les maisons astrologiques ne sont pas prises en compte, ainsi l'heure exacte de la naissance est pas très important. Les maisons astrologiques ne sont pas prises en compte, ainsi l'heure exacte de la naissance est pas très important. L'analyse se compose de 4 blocs: 1) Conflits; 2) L'amour; 3) Amitié; 4) Le bonheur et le malheur. Mettez les données natales des partenaires dans la Carte 1 et la Carte 2. La version complète est nécessaire pour accéder la Carte 2 La technique assume les orbes de 8 degrés pour les aspects harmonieux et 6 degrés pour les aspects stressants. Si vous désactivez cette option, les orbes de présent carte sera utilisé.
+
+L'étude a révélé que les conflits constants entre les partenaires sont la principale cause de divorce. Si il n'y a pas de conflit, le couple reste habituellement ensemble, même si elles ne se sentent pas attirés les uns aux autres. Dans l'horoscope, les conflits sont déclenchés par les aspects tendus (conjonction, l'opposition, carrés) des 4 planètes: Mars, Jupiter, Saturne, Pluton. Tout d'abord, nous trouvons la propension aux conflits de chaque partenaire, il est défini par les aspects stressants de ces quatre planètes dans le thème natal. 3 ou plusieurs aspects disharmonieux soulignent la personne conflictuelle. Planètes avec les aspects disharmonieux sont appelés planètes tendus, ils sont représentés en rouge. Les conflits entre les partenaires sont déterminés par les mêmes aspects dans synastrie, dans lequel l'aspect est pas prise en compte lorsque les deux planètes ne sont pas tendus. On croit que 3 ou plus de ces aspects tendues entre les 4 planètes des partenaires conduisent à la rupture inévitable dans la relation à cause des conflits.
+
+L'amour se produit dans l'interaction de la Lune et Vénus dans l'horoscope de l'homme avec le Soleil et Mars dans l'horoscope de la femme. Aspects harmonieuses créent une attraction sensuelle stable, aspects disharmonieuses génèrent des éclairs de passion. Pour alliances à long terme, les aspects disharmonieuses sont considérés comme moins favorable.
+
+Compatibilité psychologique est déterminé par la participation des paires suivantes: Vénus et la Lune d'une personne avec Vénus et la Lune de l'autre, le Sun d'une personne avec le Soleil un de l'autre. Vénus est responsable de la gentillesse, la sympathie, la compassion, la Lune donne gentillesse, soins et d'attention, le Soleil - points de vue communs sur le monde, la compréhension mutuelle. Aspects harmonieuses entre ces planètes créent confort psychologique et des relations amicales. Disharmonious influence des planètes ne conduit pas à de graves incohérences et larme, mais peut gâcher l'atmosphère.
+
+Aspects harmonieux (y compris conjonction) du Soleil et de la Lune d'une personne avec Jupiter du partenaire donnent à cette personne un sentiment de bonheur et de la plénitude de la vie. Cette relation est unilatérale, le propriétaire de Jupiter ne se sent pas la même et peut-être pas si heureux dans ce partenariat.
+
+Aspects disharmonieux (y compris conjonction) du Soleil et de la Lune d'une personne avec Saturne du partenaire donnent à cette personne le sentiment de la misère, la pression sur la personnalité et de la psyché, l'humiliation. Ce rapport est aussi unilatérale.
+
+[0,6]
+Calendrier des aspects et ingressions. Icône de paramètres dans la barre du haut vous permet de choisir les événements, qui peuvent être les aspects entre les planètes en transit, les aspects des planètes en transit aux planètes natales, ingressions dans le signe et dans la maison natale, les périodes rétrogrades, la Lune sans cours. Vous pouvez sélectionner la période de temps - 1 jour (ici le calendrier des heures planétaires est également affiché), une semaine ou un mois. Calendrier pour un jour peut également être affiché en cliquant sur le coin inférieur gauche du graphique. La version gratuite affiche uniquement les événements pour l'heure et un jour.
+
+[0,8]
+Étoiles fixes.
+Conjonctions et aspects des planètes. L'icône de configuration sur la barre supérieure vous permet de définir la grandeur stellaire maximale (qui détermine le nombre d'étoiles) et les orbes pour les conjonctions et les aspects. Les orbes dépendent de l'ampleur stellaire. Pour tous les aspects, les orbes sont identiques, tous les aspects activés dans le diagramme sont utilisés.
+
+Double clic sur le nom de l'étoile permet de rechercher des interprétations dans l'Internet.
+
+Paran is the rise (Asc), set (Dsc) or culmination (MC, IC) of a star simultaneously with a planet, which at that moment rises, sets, or culminates. Orbs for parans are given in degrees, one degree corresponds to 4 minutes of time.
+The settings menu allows you to set the parameters for calculating the rises and sets:
+- Without latitude - do not take into account the distance of a star or a planet from the ecliptic;
+- Movement of the planets - take into account the movement of the planet from the current time to the time of rise or set.
+
+Directions vers les angles de l'horoscope. Après le moment de la naissance, les étoiles et les planètes montent, se mettent, traversent le méridien. Ce sont des transits sur les angles de l'horoscope. La méthode des directions primaires suppose que la rotation de la sphère céleste d'un degré (ce qui correspond à 4 minutes de temps réel) correspond à 1 an de vie. Le menu de réglage vous permet de sélectionner une des plusieurs vitesses de direction. Inverse Direction - le mouvement des planètes à travers les angles de l'horoscope avant (et non après) le moment de la naissance est considéré.
+
+Le menu des réglages vous permet également d'afficher les coordonnées de toutes les étoiles plus lumineuses que la valeur spécifiée, ainsi que les moments de transit aux angles de l'horoscope (en plus ou moins 12 heures à partir de l'heure actuelle).
+
+[0,81]
+Cliquez sur une cellule avec des nombres pour définir la valeur de l'orbe. Cliquez sur l'en-tête de la colonne ou de la ligne pour modifier toutes les valeurs de cette ligne (pour définir une valeur, pour multiplier ou diviser par un ratio ou pour copier d'une autre ligne). Il est également possible de sélectionner une zone rectangulaire dans la table en appuyant sur deux doigts puis d'appliquer une des opérations.

@@ -16,7 +16,9 @@ const List<String> _signsRu = [
 
 class ChartDetailScreen extends StatelessWidget {
   final SavedChart chart;
-  const ChartDetailScreen({super.key, required this.chart});
+  final int initialTab;
+  const ChartDetailScreen(
+      {super.key, required this.chart, this.initialTab = 0});
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +26,7 @@ class ChartDetailScreen extends StatelessWidget {
         chart.hourUt, chart.lat, chart.lon, chart.placeName));
     return DefaultTabController(
       length: 5,
+      initialIndex: initialTab,
       child: Scaffold(
         appBar: AppBar(
           title: Text(chart.name),

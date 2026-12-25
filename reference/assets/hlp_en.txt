@@ -1,0 +1,267 @@
+
+[1,0]
+
+Time and location of the chart can be easily varied at any moment: click the time bar, after that vertical movements along the screen will alter the date or place, horizontal movements will select the element (year, month, coordinates, etc) to vary. Double click on time bar will display a menu, which allows to save and to open charts, to show keyboard to enter the time and coordinates, to search a city coordinates in the Internet, to select the time zone and current database. Databases in the format of QuickChart and ZET are supported. {APut the database files (*.qck and *.zbs) into the folder Android/data/com.semnon.astrovfr}{I Put the database files (*.qck and *.zbs) into the application folder.}
+
+To create a natal chart, input the time and location, and then save the chart. To enter natal data, you can use the keypad, which is accessible from the menu by double-clicking on the time bar.
+
+The astrological chart can be stretched by the movement along the radius. Touch the planet, house sign or aspect line to see the information about it (time of exact aspect, ingressions of planets,  aspects to the house cusps). Double click on a sign allows to go to the time of ingression/exact, and to search the interpretation of an element in the Internet.
+
+First two icons on the upper bar allow to select the type of astrological chart or table. Descriptive text is provided for each type (via application menu). Rightmost icon opens the main menu, which allows to select planets, aspects, house system, type of Zodiac and modify general settings. Settings include the present location used for transits. It can be set to the location of the current chart. Menu of planets also allows to display antiscia on the ring of planets. Menu of aspects can display antiscia and parallels of declination as arcs between the planets.
+
+Upper right corner of the chart shows the location. Tap on this area to select a city from the history of search. For natal chart, the option for Relocation chart is available. It lets to use the time zone of birth chart rather than time zone of new city.
+
+Lower left corner of the chart indicates the Lunar day, the house system and type of Zodiac. Tap on this area shows the calendar of aspects and ingressions. Double tap on the Moon sign in the chart to access the schedule of Lunar days of the present month.
+
+Space for the table next to the chart can be increased by pulling the area between table and chart upward (only in the vertical orientation).
+
+[0,50]
+AstroVizor is an application for astrological calculations. It can create astrological charts (natal, transit, etc) and tables of planets and aspects, search for interpretations in the Internet.
+
+The free version can display only a single chart. It includes:
+- Single charts (natal or transit). To create a natal chart, input the time and location, and then save the chart.
+- Charts and tables can be scaled (with 2-finger gesture);
+- It is possible to save and to open the charts. Databases in the format of QuickChart and ZET are supported.
+- Tropical and sidereal zodiac;
+- Asteroids Ceres, Pallas, Juno, Vesta, Chiron;
+- Lunar nodes and Lilith (Dark Moon), mean and true;
+- Ingressions of planets, time of exact aspects (touch the planet sign or aspect line);
+- Search for interpretations in the Internet (on the double click on the planet sign or aspect line);
+- Lunar days and the planetary hours;
+- Coordinates of 36000 cities from geonames.org database.
+
+Full version is activated by subscription with monthly payment (7 days free trial period), {Aor by a single payment for one year}{Ior by yearly subscription (no trial period)}. It can work with two charts, the core chart (Chart 1) which is a natal chart or an arbitrary time, and background chart (Chart 2) which could be natal (synastry), transit, return, direction/progression chart.
+
+Full version has the following capacities:
+- Single and dual (bewheel) charts;
+- 17 centaurs (asteroids between Saturn and Neptune), 23 trans-neptunian asteroids; 
+- 16 house systems;
+- 19 aspects, orbs can be set for single and dual charts independently;
+- Table of the planets can be customized to display astronomical data and the rulers of the zodiac sign and its subdivisions (decan, term, degree);
+- Midpoints, uranian wheel;
+- Fixed stars: conjunctions and aspects to planets, parans, directions to angles;
+- Antiscia, parallels of declination;
+- Firdaria, vimshottari dasha;
+- Synastry analysis;
+- Arabic points: Fortune, others can be defined by a user;
+- Directions (zodiacal and equatorial), progressions. Set the natal data in Chart 1, then go to Chart 2 and double click on the time bar. Choose Derived chart in the menu;
+- Solar and Lunar returns;
+- Planetary returns, partial returns to another planet or to a house cusp;
+- Heliocentric, planetocentric charts;
+- Harmonic charts with any coefficient;
+- Composite charts, Davison charts for groups of people. Double click on time box to modify the list of persons. It is possible to copy this chart into Chart 1 and study it's compatibility with other natal or transit chart.
+- Calendar of aspects and ingressions for the period of 1 day, 1 week, 1 month. It works also for directions and progressions.
+
+[0,51]
+4.4 Bright comets of the 20th and 21st centuries.
+4.3 Analysis of the natal chart using the methods of the St. Petersburg Astrological Academy.
+4.2 Jyotish techniques: vargas, shadbala, dashas.
+4.1 Dignities of planets.
+4.0 Eclipses; interpolated Lilith; formulas for Arabic parts.
+3.9 Planetary nodes and apsides; chart background colors; showing only natal aspects in the chart 2 and double chart; separate sets of planets and houses for chart 2.
+3.8 Stars in the calendar, transition to events in the calendar; setting the speed of directions and progressions.
+3.7 Remarks on the natal chart.
+3.6 Colors of planets in the chart; parallels of planets in the calendar.
+3.5 Bright comets of recent years; one can add asteroids and comets from NASA server. 
+3.4 Sky map (on the Stars screen from Tables menu); sidereal zodiac with custom ayanamsa.
+3.3 Calculation of planetary positions is extended to 9999BC - 9999AD. Precision of position is within 1" for 1900-2039 and 1' for other dates.
+3.2 Angles and points in the "Planets" menu; zodiacal aphesis (releasing) and decennials in the "Planetary periods" menu.
+3.1 Coordinates of 36000 cities from geonames.org database (from the menu that is invoked by double click on the time bar). For lengthly menues, use movement by two fingers for fast scroll.
+3.0 Primary directions.
+2.95 Displaying conjunctions. Adjusting the colors of aspect. Clicking on the table next to the chart allows you to select the contents of this table.
+2.9 Sets of planets and sets of aspects. For a set of aspects one can use simple orbs depending on aspects or the orbs depending on the aspect and the planet. Switch set of planets and aspects by a click in the bottom right-hand corner of the chart. Tuning the appearance of the chart. 
+2.8 Fixed stars: conjunctions and aspects to planets, parans, directions to angles.
+2.7 The table next to the chart can be customized. Space for this table can be increased by pulling the area between table and chart upward (only in the vertical orientation).
+2.6 Planetary returns, partial returns, returns to another planet or to a house cusp.
+2.5 Calendar of aspects and ingressions; chains of planets.
+2.4 Midpoints, Uranian wheel; heliocentric charts (in Zodiac menu); 30-degree scale; tables can be rescaled by movement of two fingers.
+2.3 New Asteroids (Centaurs, trans-Neptunian objects). Setting the table of the planets to display astronomical data and the rulers of the zodiac sign and its subdivisions (decan, term, degree). Whole sign houses and aspects.
+2.2 Harmonic charts (in Zodiac menu); Vimshottari dasha (with Firdaria); Synastry analysis.
+2.1 Descriptive text is provided for each type (via application menu). Statistics by hemispheres, elements, houses.
+2.0. Composite charts, Davison charts for groups of people. Double click on time box to modify the list of persons.
+1.96. Alfirdaria, Antiscia, Parallels of declination.
+1.9. Databases in the format of Quick*Chart (*.qck) and ZET (*.zbs). 
+1.8. Arabian points (Lots);  planets of Uranian astrology; houses can be switched off; system of equal houses from a planet.
+1.7. Time of exact aspect (or refranation), displayed when touching the aspect line.
+1.6 Aspects to the house cusps (displayed when you touch the house sign on the chart).
+1.5. Ingressions of planets into signs (into natal houses in dual charts), they are displayed when you touch the symbol of the planet on the chart. Double tap allows to go to the moment of ingression;
+Full version can be activated for one year by single payment (without subscription).
+1.4. Lunar days, true lunar nodes and Lilith.
+1.3. Full version can be activated by subscription (in the menu of the application).
+1.2 5 asteroids, Lunar nodes, Lilith are available in the free version.
+
+[0,52]
+Here you can put additional files with astrological
+databases and interpretative texts. If the files
+are in the zip archive, unpack them first.
+
+Databases are supported in the format of QuickChart
+(*.qck files) and ZET (files *.zbs). To access
+the database from AstroVizor, double click
+the time bar, select "Database" item and choose
+the data file. After that, you can save and open
+charts in this database with the help of the menu
+which opens by double click on the time bar.
+
+One can add here interpretative texts (files *.txt)
+marked up with the format of ZET program. To use them,
+double click planet or house sing or aspect line
+in the astrological chart. A box will appear with
+the button named "Texts" as well as the links for
+the search in the Internet.
+
+Nested folders are supported for databases and texts.
+
+[0,53]
+You can install AstroVizor free of charge, but the free version has limited functionality. Complete functionality is unlocked by activating the "Full version" option. Functionality of the free and full versions is listed in the "Help" menu (from the application menu). Full version is activated by subscription with monthly or yearly payments. Monthly subscription has 7 days of free trial period, yearly subscription has no trial period. Both monthly and yearly subscriptions provide the same functionality.
+
+Price of subscription is indicated in the "Full version" menu. Payment will be charged to iTunes Account at confirmation of purchase. Subscription automatically renews unless auto-renew is turned off at least 24-hours before the end of the current period. Account will be charged for renewal within 24-hours prior to the end of the current period, the cost of the renewal is indicated in the "Full version" menu.
+
+[0,63]
+You can install AstroVizor free of charge, but the free version has limited functionality. Complete functionality is unlocked by activating the "Full version" option. Functionality of the free and full versions is listed in the "Help" menu (from the application menu). 
+
+Full version is activated by subscription with automatic monthly payments or by the payment for one year. Monthly subscription has 7 days of free trial period when you activate it for the first time. Subscription can be cancelled at any time including the free trial period, in the Google Play Store app. Payment for one year does not repeat automatically. Both monthly and yearly payments provide the same functionality.
+
+Price of subscription and one year payment is indicated in the "Full version" menu. It could take some time for this information to be obtained by the network.
+
+[0,64]
+You can install AstroVizor free of charge, but the free version has limited functionality. Complete functionality is unlocked by activating the "Full version" option. Functionality of the free and full versions is listed in the "Help" menu (from the application menu). 
+
+Full version is activated by subscription with automatic monthly or yearly payments.  Subscription can be cancelled at any time in the AppGallery app (next to payment methods).  Both monthly and yearly subscriptions provide the same functionality.
+
+Price of subscriptions is indicated in the "Full version" menu. It could take some time for this information to be obtained by the network.
+
+[0,65]
+You can install AstroVizor free of charge, but the free version has limited functionality. Complete functionality is unlocked by activating the "Full version" option. Functionality of the free and full versions is listed in the "Help" menu (from the application menu). 
+
+Full version is activated by subscription with automatic monthly or yearly payments. Monthly subscription has 7 days of free trial period when you activate it for the first time. Subscription can be cancelled at any time including the free trial period, in the RuStore app. Both monthly and yearly payments provide the same functionality.
+
+Price of subscription and one year payment is indicated in the "Full version" menu. It could take some time for this information to be obtained by the network.
+
+[0,66]
+You can install AstroVizor free of charge, but the free version has limited functionality. Complete functionality is unlocked by activating the "Full version" option. Functionality of the free and full versions is listed in the "Help" menu (from the application menu).
+
+A one-time payment (without automatic renewal) is made through the Robokassa online payment service. The price is indicated in Russian rubles, including payments from other countries. Prices are listed on the website astrovizor.ru.
+
+The Full Version can only be activated on the device used for the payment. Activation is lost if the device is lost, damaged, or reset to factory settings. Activation cannot be transferred to other devices.
+
+[0,54]
+Personal data
+
+AstroVizor allows to save the data related to the chart, this data includes person's name, date and time of birth, and location of birth (name, longitude, latitude, time zone). This data is stored in the file astrovizor.zbs in {IiTunes shared folder}{Athe application private folder}. This file is not encrypted, it is a plain text document. The user can add other astrological data files in the QuickChart format (*.qck files) or in the ZET format (*.zbs files). AstroVizor uses this data to recreate astrological charts by the recorded person's birth data. The present data in Chart 1 (base chart) and Chart 2 (background chart) is stored in the application private folder (the history is not stored) and is used to recreate charts at the next program start. AstroVizor does not transmit this data to the application developer or to the third parties.
+
+AstroVizor does not collect, store or transmit personal data except the operations mentioned above.
+
+Getting the user's location
+
+AstroVizor can use current user's location to create the transit charts. By default, last known location is used, so the location is not determined at each application run. Current location can be altered in the menu "Default location" (from the "Settings" submenu of the application main menu), it allows to update location from the GPS or network services, or to use the location of the present chart as the current location. In the latter case AstroVizor will not get user's current location. AstroVizor stores the default location for transit charts in private folder, the history of locations is not strored. Information on the user location is not transmitted to developer or third parties.
+
+[2,0]
+Chart 2 can be used for another transit or natal chart. It also can be used as progressions or direction chart, and solar or lunar return chart. Double click the time bar and select Derived chart. The natal data for this derived chart should be set in the Chart 1.
+
+Directions (symbolic directions). All the planets and house cusps are moved forward at a mean rate, which could be: 1 degree per year; or 59'08" - the Naibod arc; daily Solar arc; 30 degrees per year; 360 degrees per year (Symbolic directions in the Solar return). One can choose zodiacal directions along ecliptic and equatorial directions along celestial equator. Also it is possible to move the house cusps in the same way as planets, or to calculate houses from the position of MC.
+
+Progressions (Secondary progressions) are based on the theory that one day after birth corresponds to one year of life. For the house cusps calculation, there are several options: Fast houses - MC moves 361 degrees per year; or 1 degree per year; or daily solar arc per year; or Naibod arc per year.  MC can be shifted by the arc of the zodiacal longitude or by the arc of the  right ascension.
+
+Return of the Sun, return of the Moon and returns of planets. For the case of returns of the planets, you can select the returning  planet, the point of return as a planet or a house cusp of the natal chart, and the harmonic. If you need only conjunctions with the natal point use the harmonic 1, for returns at intervals of 30 degrees - harmonic 12.
+
+[2,21]
+Primary directions is the ancient method of astrological forecast, based on the motion of the planets relative to the horizon in the first hours of human life. It is assumed that one year of life corresponds to the rotation of the celestial sphere by one degree, which takes 4 minutes of real time. According to this method, events in life occur when a planet crosses a meridian or horizon, and also when it comes to a position that was occupied at birth by another planet.
+
+To calculate primary directions, select Chart 2 or Double Chart, double-click the time bar to open the menu, where you select Derived chart, then Primary Direction. Chart 2 displays the movement of planets and zodiacal signs through the houses of the horoscope. Here the greatest interest is represented by the conjunctions of planets with angular points. A double chart shows the motion of the planets relative to their natal positions. Here are drawn aspects that are calculated through the positions of the planets in the houses.
+
+In the Derived chart menu there is also a menu of settings for primary directions. It allows you to select the key for directions and some options:
+Without latitude, we use the projection of the position of the planet on the ecliptic. This is the so-called zodiac direction. Directions, taking into account the latitude, are called mundane. In this case, the positions of the natal planets in the houses will be repelled from the positions of the zodiac projections.
+The motion of the planets - take into account the change in the coordinates of the planets with time. The main significance is for the moon.
+The reverse direction is the rotation of the celestial sphere in the opposite direction. This corresponds to the positions of the planets before the birth of a person.
+
+[3,0]
+Double chart displays the data of Chart 1 in the inner ring and data of Chart 2 in the outer ring. This can be a transit, synastry, direction/progression or return chart depending on the content of Chart 1 and Chart 2. Usually the time of Chart 2 is shown in the time bar, it can be switched to the Chart 1 in the Chart menu.
+
+[5,0]
+Composite chart is calculated by taking the average longitudes of the same planet in the nativities of the members of the group; or as a midpoint by short arc between the same planets in the case of two individuals. MC is calculated in the same way, other cusps are derived from MC and average location.
+
+Davison chart (known as relationship chart) is calculated for average time and location of individuals.
+
+Coalescent charts are similar to composite charts except that they are based on harmonics rather than midpoints. They can be calculated only for two people.
+
+The natal data for two persons should be set in Chart 1 and Chart 2. When a composite chart is created, double click the time bar to choose one of 3 types of composite chart, and to add the persons into the group. It is also possible to copy composite chart into Chart 1, and then study its compatibility with a person or a transit chart. 
+
+[0,1]
+The table shows various astronomical and astrological data for planets and house cusps. The columns can be customized by the menu of settings (the third icon from the right on the top bar). The following data can be displayed: 
+- Longitude and latitude in the ecliptical coordinate system;
+- Right ascension, declination, hour angle, oblique ascension in the equatorial coordinate system;
+- Altitude and azimuth in the horizontal coordinate system;
+- Nakshatra (also known as lunar mansion), pada (subdivision of nakshatra), and the ruler of nakshatra;
+- Rulers of the zodiacal sign and its subdivisions (decans, terms, degrees);
+- Novenarium and Duodenariam are the zodiacal signs in which the planet is located in the 9th and 12th harmonics.
+
+The menu allows to choose the system of rulership for triplicities, decans, terms and degrees.
+
+[3,1]
+This table shows the position of planets of one chart in the houses of other chart. 
+
+[0,2]
+Table of aspects.
+The values indicate the angular distance between the planets. The "+" sign means that distance is increasing, the "-" sign denotes decreasing distance.
+The "+" sign after the sign of aspect means that this is a converging (applying) aspect, the "-" denotes a divergent (separating) aspect. The index "R" means "Refranation", that is an aspect starts to dissolve before becoming exact. The sing "A" is used for antiscion, and "||" for parallel of declination. Crossed sings are used for counter-antiscion and counter-parallel.
+
+[0,3]
+
+Persian Firdar (Firdaria) are periods of life that fall under governorship of the planets as chronocrators (givers of life). A medieval technique attributed to the Persians.
+
+Chaldean Firdar differs from Persian that the ruler of the first period is the planet-ruler of a sign on an ascendant, and duration of the first period is reduced proportionally to position of a planet-ruler of an ascendant in this sign.
+
+Vimshottari dasa is a technique of forecasting in Vedic astrology, it is based on a comparison of periods of life of the native with certain planets.
+
+Zodiacal aphesis (releasing) and decennials are planetary periods in the hellenistic astrology.
+
+Click a line to see the subperiods.
+
+[0,4]
+Links of elements of houses.
+
+Elements of a house are the planets in this house and the rulers of this house. Links of two houses are angular aspects between their elements and planets which are elements of both two houses. If a planet is an element of a house by position and also by rulership, it is counted twice. At least three links between two houses are necessary to link them reliably.
+
+Values in the table cell show the number of links formed by positive aspects (trines, sextiles), negative aspects (oppositions, squares), conjunctions (and planets which are elements of two houses), and the total amount. Numbers less than 3 are shown in gray.
+
+Click the cell to see the set of links.
+
+Interpretations of links are the combinations of house meanings, examples could be: I+III: easy to come into contact, to start a relationship; II+III: earnings on sales; II+XII: income from creativity, art, psychology; III+VII: able to find a common language with other people; IV+IX: possible relocation to another country.
+
+[3,4]
+In the double chart, the links of houses are calculated as the angular aspects between elements of houses of two charts and as the position of elements of houses of one chart in the houses of other chart. If Chart 2 is the natal chart (for this, you have to save it), its elements are calculated as usual. If Chart 2 is a transit chart (progression, direction), the planets in it are considered as the elements of the same houses as they are in Chart 1, the positions of natal planets in the houses of Chart 2  are not taken into account.
+
+[0,5]
+This simple technique of synastry analysis is developed by the St. Petersburg Academy of astrology (author is S.V.Shestopalov). It is based on the study of 1800 married couples. The astrological houses are not taken into account, thus the precise time of birth is not very important. The analysis consists of 4 blocks: 1) Conflicts; 2) Love; 3) Friendship; 4) Happiness and unhappiness. Put the natal data of the partners into the Chart 1 and Chart 2. Full version is required to access Chart 2. The technique assumes the orbs of 8 degrees for the harmonious aspects and 6 degrees for stressful aspects. If you disable this option, the orbs of present chart will be used.
+
+The study found that the constant conflicts between partners are the main reason for divorce. If there is no conflict, the couple usually remains together, even if they do not feel attracted to each other. In the horoscope,  the conflicts are triggered by the tense aspects (conjuction, opposition, square) of the 4 planets: Mars, Jupiter, Saturn, Pluto. First, we find the propensity to conflicts of each partner, it is defined by stressful aspects of these four planets in the natal chart. 3 or more disharmonious aspects point to the conflictual person. Planets with disharmonious aspects are called tense planets, they are pictured in red. The conflicts between partners are determined by the same aspects in synastry, wherein the aspect is not taken into account when both planets are not tense. It is believed that 3 or more of these tense aspects between the 4 planets of the partners lead to the inevitable breakdown in the relationship because of the conflicts. 
+
+Love occurs in the interaction of Moon and Venus in the horoscope of the man with Sun and Mars in the horoscope of the woman. Harmonious aspects create a stable sensual attraction, disharmonious aspects generate flashes of passion. For long-term alliances, disharmonious aspects are considered less favorable.
+
+Psychological compatibility is determined by the participation of the following pairs: Venus and the Moon of one person with Venus and the Moon of another one, the Sun of one person with the Sun of another one. Venus is responsible for the kindness, sympathy, compassion, Moon gives kindness, care and attention, the Sun - common views on the world, mutual understanding. Harmonious aspects between these planets create psychological comfort and friendly relations. Disharmonious influence of the planets does not lead to serious inconsistencies and tear, but can spoil the atmosphere.
+
+Harmonious aspects (including conjunction) of the Sun and the Moon of a person with Jupiter of the partner give to this person feeling of happiness and fullness of life. This is unilateral relation, the owner of Jupiter does not feel the same and can be not so happy in this partnerships.
+
+Disharmonious aspects (including conjunction) of the Sun and the Moon of a person with Saturn of the partner give to this person feeling of misery, the pressure on the personality and psyche, humiliation. This is also unilateral relation.
+
+[0,6]
+Calendar of aspects and ingressions. Icon of settings in the top bar lets you choose the events, which can be aspects between the transit planets, aspects of transiting planets to the natal planets, ingressions into the sign and into the natal house, retrograde periods, the Moon without a course. You can select the time period - 1 day (here the schedule of planetary hours is also displayed), one week or one month. Calendar for one day can also be displayed by clicking on the lower left corner of the chart. The free version displays only the events for the current time and one day.
+
+[0,8]
+Fixed stars.
+Conjuctions and aspects to planets. The settings icon on the top bar allows you to set the maximum stellar magnitude (which determines the number of stars) and orbs for connections and aspects. Orbs depend on the stellar magnitude. For all aspects the orbs are the same, all aspects enabled in the chart are used.
+
+Double click on the star name allows to search interpretations in the Internet.
+
+Paran is the rise (Asc), set (Dsc) or culmination (MC, IC) of a star simultaneously with a planet, which at that moment rises, sets, or culminates. Orbs for parans are given in degrees, one degree corresponds to 4 minutes of time.
+The settings menu allows you to set the parameters for calculating the rises and sets:
+- Without latitude - do not take into account the distance of a star or a planet from the ecliptic;
+- Movement of the planets - take into account the movement of the planet from the current time to the time of rise or set.
+
+Directions to the angles of the horoscope. After the moment of birth, the stars and planets rise, set, cross the meridian. These are transits to the angles of the horoscope. The method of primary directions assumes that the rotation of the celestial sphere by 1 degree (which corresponds to 4 minutes of real time) corresponds to 1 year of life. The settings menu allows you to select one of several speeds of direction. Converse Direction - the movement of planets through the angles of the horoscope before (and not after) the moment of birth is considered.
+
+The settings menu also allows you to display the coordinates of all stars brighter than the specified value, as well as moments of transit at the angles of the horoscope (in the plus or minus 12 hours from the current time).
+
+[0,81]
+Click a cell with numbers to set the value of orb. Click the header of the column or the row to change all values in this line (to set a value, to multiply or to divide by a ratio, or to copy from another line). Also it is possible to select a rectangular area in the table by two fingers touch and then to apply one of operations.
