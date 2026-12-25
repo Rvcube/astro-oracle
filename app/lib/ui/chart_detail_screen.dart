@@ -80,6 +80,7 @@ class _WheelTabState extends State<_WheelTab> {
   double _ovOffsetMin = 0;
   bool _secondOnly = false;
   WheelStepUnit _unit = WheelStepUnit.hour;
+  bool _timeArmed = false; // time rotation only after a unit tap
   List<SavedChart> _partners = const [];
   String? _partnerId;
 
@@ -364,7 +365,10 @@ class _WheelTabState extends State<_WheelTab> {
                       t: natT,
                       scale: uiScale > 1.0 ? 0.85 : 1.0,
                       sel: _unit,
-                      onSel: (u) => setState(() => _unit = u),
+                      onSel: (u) => setState(() {
+                        _unit = u;
+                        _timeArmed = true;
+                      }),
                       onSwipe: (u, dy) => setState(() {
                         _unit = u;
                         _natalOffsetMin = _snapWith(u, _natalOffsetMin, dy);
@@ -470,14 +474,17 @@ class _WheelTabState extends State<_WheelTab> {
                             }
                           });
                         },
-                        onVerticalDrag: (dy) => setState(() {
-                          if (!overlayOn) {
-                            _natalOffsetMin =
-                                _snapUnits(_natalOffsetMin, dy);
-                          } else {
-                            _ovOffsetMin = _snapUnits(_ovOffsetMin, dy);
-                          }
-                        })))),
+                        onVerticalDrag: _timeArmed
+                            ? (dy) => setState(() {
+                                if (!overlayOn) {
+                                  _natalOffsetMin =
+                                      _snapUnits(_natalOffsetMin, dy);
+                                } else {
+                                  _ovOffsetMin =
+                                      _snapUnits(_ovOffsetMin, dy);
+                                }
+                              })
+                            : null))),
         Text(chart.placeName,
             style: const TextStyle(color: kMuted, fontSize: 13)),
         Text(
@@ -527,7 +534,7 @@ class _WheelTabState extends State<_WheelTab> {
                 textAlign: TextAlign.center),
           );
       Widget one(Chart c, String label, double w, double h,
-              void Function(double) drag) =>
+              void Function(double)? drag) =>
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -542,17 +549,31 @@ class _WheelTabState extends State<_WheelTab> {
         final w = cons.maxWidth / 2 - 8;
         final h = cons.maxHeight - 20;
         return Row(children: [
-          Expanded(child: one(first, 'Карта 1 — $firstName', w, h, dragFirst)),
+          Expanded(
+              child: one(
+                  first,
+                  'Карта 1 — $firstName',
+                  w,
+                  h,
+                  _timeArmed ? dragFirst : null)),
           const SizedBox(width: 8),
-          Expanded(child: one(second, 'Карта 2 — $secondName', w, h, dragSecond)),
+          Expanded(
+              child: one(
+                  second,
+                  'Карта 2 — $secondName',
+                  w,
+                  h,
+                  _timeArmed ? dragSecond : null)),
         ]);
       }
       final w = cons.maxWidth;
       final h = cons.maxHeight / 2 - 24;
       return SingleChildScrollView(
         child: Column(children: [
-          one(first, 'Карта 1 — $firstName', w, h, dragFirst),
-          one(second, 'Карта 2 — $secondName', w, h, dragSecond),
+          one(first, 'Карта 1 — $firstName', w, h,
+            _timeArmed ? dragFirst : null),
+          one(second, 'Карта 2 — $secondName', w, h,
+            _timeArmed ? dragSecond : null),
         ]),
       );
     });

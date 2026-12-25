@@ -41,6 +41,9 @@ class _ChartListScreenState extends State<ChartListScreen> {
   _HomeView _view = _HomeView.solo1;
   ({String name, double lat, double lon})? _customPlace;
   int _houseSystem = 0; // 0 Placidus, 1 Koch, 2 Equal, 3 Whole sign
+  bool _timeArmed = false; // wheel/swipe time control only after a unit tap
+  bool _showNatalList = false;
+  bool _showEventList = false;
   int _zodiac = 0; // 0 Tropical, 1 Sidereal (Lahiri)
 
   @override
@@ -940,9 +943,9 @@ class _ChartListScreenState extends State<ChartListScreen> {
     Widget body;
     switch (_view) {
       case _HomeView.solo1:
-        body = wheel(chart1, drag: (dy) => swipe1(_unit, dy));
+        body = wheel(chart1, drag: _timeArmed ? (dy) => swipe1(_unit, dy) : null);
       case _HomeView.solo2:
-        body = wheel(chart2, drag: (dy) => swipe2(_unit, dy));
+        body = wheel(chart2, drag: _timeArmed ? (dy) => swipe2(_unit, dy) : null);
       case _HomeView.overlay:
         body = wheel(chart1,
             ovB: chart2.bodies,
@@ -950,10 +953,10 @@ class _ChartListScreenState extends State<ChartListScreen> {
             ovA: _cross(chart2.bodies.map((b) => b.lon).toList(),
                 chart1.bodies.map((b) => b.lon).toList()),
             baseAsp: false,
-            drag: (dy) => swipe1(_unit, dy));
+            drag: _timeArmed ? (dy) => swipe1(_unit, dy) : null);
       case _HomeView.composite:
         body = wheel(_composite(chart1, chart2),
-            drag: (dy) => swipe1(_unit, dy));
+            drag: _timeArmed ? (dy) => swipe1(_unit, dy) : null);
       case _HomeView.both:
         body = LayoutBuilder(builder: (context, cons) {
           final wide = cons.maxWidth >= 560;
@@ -973,14 +976,17 @@ class _ChartListScreenState extends State<ChartListScreen> {
                       child: TimeSegments(
                         t: m,
                         sel: _unit,
-                        onSel: (u) => setState(() => _unit = u),
+                        onSel: (u) => setState(() {
+                          _unit = u;
+                          _timeArmed = true;
+                        }),
                         onSwipe: sw,
                         onArrow: ar,
                       )),
                   SizedBox(
                       width: w,
                       height: h,
-                      child: wheel(c, drag: (dy) => sw(_unit, dy)),
+                      child: wheel(c, drag: _timeArmed ? (dy) => sw(_unit, dy) : null),
                     ),
                 ],
               );
@@ -1047,7 +1053,10 @@ class _ChartListScreenState extends State<ChartListScreen> {
                       t: primaryT,
                       sel: _unit,
                       scale: segScale,
-                      onSel: (u) => setState(() => _unit = u),
+                      onSel: (u) => setState(() {
+                        _unit = u;
+                        _timeArmed = true;
+                      }),
                       onSwipe: _view == _HomeView.solo2 ? swipe2 : swipe1,
                       onArrow: _view == _HomeView.solo2 ? arrow2 : arrow1,
                     ),
@@ -1081,8 +1090,9 @@ class _ChartListScreenState extends State<ChartListScreen> {
             ),
             Expanded(child: body),
             Text(
-                'Тап по цифрам — выбрать единицу · свайп/колесо мыши — '
-                'время · тап по колесу — планеты/дома/аспекты',
+                'Тап по цифрам — активировать единицу: после этого '
+                'свайп/колесо мыши вращают время · тап по колесу — '
+                'планеты/дома/аспекты · щипок — масштаб',
                 style: TextStyle(color: kMuted, fontSize: 11)),
             const SizedBox(height: 8),
           ],
@@ -1154,6 +1164,24 @@ class _ChartListScreenState extends State<ChartListScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.all(16),
             children: [
+              const Text('Карта и режим',
+                  style: TextStyle(
+                      color: kAccent,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  _chipView(_HomeView.solo1, 'Карта 1'),
+                  _chipView(_HomeView.solo2, 'Карта 2'),
+                  _chipView(_HomeView.both, 'Две карты'),
+                  _chipView(_HomeView.overlay, 'Совмещение'),
+                  _chipView(_HomeView.composite, 'Композит'),
+                ],
+              ),
+              const Divider(),
               const Text('Карта 1 — источник',
                   style: TextStyle(
                       color: kAccent,
@@ -1173,34 +1201,12 @@ class _ChartListScreenState extends State<ChartListScreen> {
                   Navigator.pop(ctx);
                 },
               ),
-              for (final kind in const ['natal', 'event']) ...[
-                if (_charts.any((c) => c.kind == kind))
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8, bottom: 2),
-                    child: Text(kind == 'natal' ? 'Нативы' : 'События',
-                        style: const TextStyle(
-                            color: kMuted, fontSize: 12)),
-                  ),
-                for (final c in _charts.where((c) => c.kind == kind))
-                  RadioListTile<String>(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: kAccent,
-                    title: Text(c.name,
-                        style: const TextStyle(
-                            color: kText, fontSize: 15)),
-                    subtitle: Text(
-                        '${c.dateLabel}  ·  ${c.placeName}',
-                        style: const TextStyle(
-                            color: kMuted, fontSize: 12)),
-                    value: c.id,
-                    groupValue: _slot1,
-                    onChanged: (v) {
-                      setState(() => _slot1 = v);
-                      Navigator.pop(ctx);
-                    },
-                  ),
-              ],
+              _savedRadios(setSheet,
+                  groupValue: _slot1,
+                  onPick: (id) {
+                    setState(() => _slot1 = id);
+                    Navigator.pop(ctx);
+                  }),
               const Divider(),
               const Text('Карта 2 — роль',
                   style: TextStyle(
@@ -1239,39 +1245,103 @@ class _ChartListScreenState extends State<ChartListScreen> {
                   setSheet(() {});
                 },
               ),
-              for (final kind in const ['natal', 'event']) ...[
-                if (_charts.any((c) => c.kind == kind))
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8, bottom: 2),
-                    child: Text(kind == 'natal' ? 'Нативы' : 'События',
-                        style: const TextStyle(
-                            color: kMuted, fontSize: 12)),
-                  ),
-                for (final c in _charts.where((c) => c.kind == kind))
-                  RadioListTile<String>(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: kAccent,
-                    title: Text(c.name,
-                        style: const TextStyle(
-                            color: kText, fontSize: 15)),
-                    subtitle: Text(
-                        '${c.dateLabel}  ·  ${c.placeName}',
-                        style: const TextStyle(
-                            color: kMuted, fontSize: 12)),
-                    value: c.id,
-                    groupValue: _saved2Id,
-                    onChanged: (v) {
-                      setState(() => _saved2Id = v);
-                      setSheet(() {});
-                    },
-                  ),
-              ],
+              _savedRadios(setSheet,
+                  groupValue: _saved2Id,
+                  onPick: (id) {
+                    setState(() => _saved2Id = id);
+                    setSheet(() {});
+                  }),
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.add_circle, color: kAccent),
+                title: const Text('Создать новую карту',
+                    style: TextStyle(color: kText, fontSize: 15)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _openForm();
+                },
+              ),
               const SizedBox(height: 8),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _chipView(_HomeView v, String label) => ChoiceChip(
+        label:
+            Text(label, style: const TextStyle(color: kText, fontSize: 12)),
+        selected: _view == v,
+        visualDensity: VisualDensity.compact,
+        backgroundColor: kCard,
+        selectedColor: kAccent.withValues(alpha: 0.25),
+        side: const BorderSide(color: kMuted),
+        onSelected: (_) => setState(() => _view = v),
+      );
+
+  /// Saved charts grouped in collapsible «Нативы / События» dropdowns.
+  Widget _savedRadios(
+    void Function(void Function()) setSheet, {
+    required String? groupValue,
+    required void Function(String) onPick,
+  }) {
+    return Column(
+      children: [
+        for (final kind in const ['natal', 'event']) ...[
+          if (_charts.any((c) => c.kind == kind)) ...[
+            InkWell(
+              onTap: () => setSheet(() {
+                if (kind == 'natal') {
+                  _showNatalList = !_showNatalList;
+                } else {
+                  _showEventList = !_showEventList;
+                }
+              }),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(children: [
+                  Icon(
+                      kind == 'natal'
+                          ? (_showNatalList
+                              ? Icons.expand_more
+                              : Icons.chevron_right)
+                          : (_showEventList
+                              ? Icons.expand_more
+                              : Icons.chevron_right),
+                      color: kAccent,
+                      size: 20),
+                  Text(
+                      '${kind == 'natal' ? 'Нативы' : 'События'} '
+                      '(${_charts.where((c) => c.kind == kind).length})',
+                      style: const TextStyle(
+                          color: kText, fontSize: 14)),
+                ]),
+              ),
+            ),
+            if (kind == 'natal' ? _showNatalList : _showEventList)
+              for (final c in _charts.where((c) => c.kind == kind))
+                RadioListTile<String>(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: kAccent,
+                  title: Text(c.name,
+                      style: const TextStyle(
+                          color: kText, fontSize: 15)),
+                  subtitle: Text(
+                      '${c.dateLabel}  ·  ${c.placeName}',
+                      style: const TextStyle(
+                          color: kMuted, fontSize: 12)),
+                  value: c.id,
+                  groupValue: groupValue,
+                  onChanged: (v) {
+                    if (v != null) onPick(v);
+                  },
+                ),
+          ],
+        ],
+      ],
     );
   }
 

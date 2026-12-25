@@ -479,7 +479,7 @@ class ChartWheelPainter extends CustomPainter {
       old.overlayHouses != overlayHouses;
 }
 
-class ChartWheel extends StatelessWidget {
+class ChartWheel extends StatefulWidget {
   final Chart chart;
   final List<BodyPosition>? overlayBodies;
   final List<OverlayAspect>? overlayAspects;
@@ -500,6 +500,15 @@ class ChartWheel extends StatelessWidget {
       this.showBaseAspects = true});
 
   @override
+  State<ChartWheel> createState() => _ChartWheelState();
+}
+
+class _ChartWheelState extends State<ChartWheel> {
+  double _zoom = 1.0;
+  double _zoom0 = 1.0;
+  bool _scaling = false;
+
+  @override
   Widget build(BuildContext context) {
     return AspectRatio(
       aspectRatio: 1,
@@ -507,21 +516,50 @@ class ChartWheel extends StatelessWidget {
         builder: (context, constraints) => Listener(
           // Desktop: mouse wheel also steps the selected time unit.
           onPointerSignal: (e) {
-            if (e is PointerScrollEvent && onVerticalDrag != null) {
-              onVerticalDrag!(e.scrollDelta.dy * 0.08);
+            if (e is PointerScrollEvent && widget.onVerticalDrag != null) {
+              widget.onVerticalDrag!(e.scrollDelta.dy * 0.08);
             }
           },
           child: GestureDetector(
+            // Outer detector: pinch zoom (a second pointer).
             behavior: HitTestBehavior.opaque,
-            onTapUp: (d) => onTap?.call(d.localPosition, constraints.biggest),
-            onHorizontalDragUpdate: (d) => onHorizontalDrag?.call(d.delta.dx),
-            onVerticalDragUpdate: (d) => onVerticalDrag?.call(d.delta.dy),
-            child: CustomPaint(
-                painter: ChartWheelPainter(chart,
-                    overlayBodies: overlayBodies,
-                    overlayAspects: overlayAspects,
-                    overlayHouses: overlayHouses,
-                    showBaseAspects: showBaseAspects)),
+            onScaleStart: (_) {
+              _zoom0 = _zoom;
+              _scaling = true;
+            },
+            onScaleUpdate: (d) {
+              if (d.pointerCount >= 2) {
+                setState(() => _zoom = (_zoom0 * d.scale).clamp(0.6, 3.0));
+              }
+            },
+            onScaleEnd: (_) => _scaling = false,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (d) {
+                // Undo the pinch zoom so taps map to painter coordinates.
+                final c = Offset(
+                    constraints.maxWidth / 2, constraints.maxHeight / 2);
+                widget.onTap?.call(
+                    c + (d.localPosition - c) / _zoom, constraints.biggest);
+              },
+              onHorizontalDragUpdate: (d) {
+                if (!_scaling) widget.onHorizontalDrag?.call(d.delta.dx);
+              },
+              onVerticalDragUpdate: (d) {
+                if (!_scaling) widget.onVerticalDrag?.call(d.delta.dy);
+              },
+              child: ClipRect(
+              child: Transform.scale(
+                scale: _zoom,
+                child: CustomPaint(
+                    painter: ChartWheelPainter(widget.chart,
+                        overlayBodies: widget.overlayBodies,
+                        overlayAspects: widget.overlayAspects,
+                        overlayHouses: widget.overlayHouses,
+                        showBaseAspects: widget.showBaseAspects)),
+              ),
+            ),
+            ),
           ),
         ),
       ),

@@ -73,10 +73,18 @@ class TimeSegments extends StatelessWidget {
       );
     }
 
-    Widget dot(String s) => Padding(
-          padding: EdgeInsets.only(top: 18 * scale),
-          child: Text(s,
-              style: TextStyle(color: kMuted, fontSize: 16 * scale)),
+    Widget dot(String s) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(height: 16 * scale),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Text(s,
+                  style: TextStyle(
+                      color: kMuted, fontSize: 16 * scale)),
+            ),
+            SizedBox(height: 16 * scale),
+          ],
         );
 
     return Row(
