@@ -23,6 +23,7 @@ class _ChartFormScreenState extends State<ChartFormScreen> {
   DateTime _date = DateTime(1990, 5, 15);
   TimeOfDay _time = const TimeOfDay(hour: 11, minute: 30);
   double _tz = 3;
+  bool _dst = false; // add one hour (summer time) on top of the zone
   String? _error;
   List<City> _offline = const [];
   List<City> _matches = const [];
@@ -131,7 +132,7 @@ class _ChartFormScreenState extends State<ChartFormScreen> {
       day: _date.day,
       hour: _time.hour,
       minute: _time.minute,
-      tzOffsetHours: _tz,
+      tzOffsetHours: _tz + (_dst ? 1 : 0),
       lat: lat,
       lon: lon,
       placeName: _place.text.trim().isEmpty ? '—' : _place.text.trim(),
@@ -248,6 +249,17 @@ class _ChartFormScreenState extends State<ChartFormScreen> {
                     child: Text('UTC${h >= 0 ? '+' : ''}$h')),
             ],
             onChanged: (v) => setState(() => _tz = v ?? _tz),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _dst,
+            activeColor: kAccent,
+            title: const Text('Летнее время (DST)',
+                style: TextStyle(fontSize: 15)),
+            subtitle: const Text(
+                'плюс один час к поясу (Нальчик, июнь 1992 — UTC+4)',
+                style: TextStyle(fontSize: 12, color: kMuted)),
+            onChanged: (v) => setState(() => _dst = v),
           ),
           const SizedBox(height: 12),
           TextField(

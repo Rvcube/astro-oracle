@@ -129,9 +129,8 @@ List<Period> _vimshottari(DateTime natal, double horizonYears) {
   final moonT = moonPosition(tt)[0];
   // Vedic astrology is sidereal: Lahiri (Chitrapaksha) ayanamsa.
   final moon = (moonT - _lahiriAyanamsa(natal.year) + 360.0) % 360.0;
-  // Mean north node (Meeus, first order) for Rahu/Ketu.
-  final d = jd - 2451545.0;
-  final rahu = norm360(125.04452 - 0.05295377 * d);
+  // Mean north node (Meeus, first order) is used by the wheel's extras,
+  // not by the dasha chain itself.
   const order = [
     'Солнце', 'Луна', 'Марс', 'Раху', 'Юпитер', 'Сатурн', 'Меркурий', 'Кету',
     'Венера'
@@ -148,26 +147,33 @@ List<Period> _vimshottari(DateTime natal, double horizonYears) {
     'Венера': 20.0
   };
   final nakIdx = (moon / 13.3333333333).floor() % 27;
-  final frac = 1.0 - (moon % 13.3333333333) / 13.3333333333;
+  final within = (moon % 13.3333333333) / 13.3333333333;
   // Lord of the nakshatra = its position in the dasha cycle:
   // Ashwini(0)→Ketu, Bharani(1)→Venus, Krittika(2)→Sun, Rohini(3)→Moon, ...
   final out = <Period>[];
+  // Dasha years on the tropical year (Gregorian), like the reference
+  // calculators: e.g. Ketu 18.04.1989 - 18.04.1996 for 06.06.1992 19:00.
+  DateTime vAdd(DateTime t, double years) =>
+      t.add(Duration(days: (years * 365.2425).round()));
   var t = natal;
   var first = true;
   var i = (nakIdx + 7) % 9;
-  while (out.isEmpty || true) {
+  while (true) {
     final ruler = order[i % 9];
     final full = lens[ruler]!;
-    final len = first ? full * frac : full;
-    final end = _years(t, len);
-    out.add(Period(ruler, t, end, true));
+    // The first dasha is shown as its FULL interval: the part elapsed
+    // before birth (within-fraction of the nakshatra) plus the balance
+    // that runs after it.
+    final start = first ? vAdd(natal, -within * full) : t;
+    final end = vAdd(start, full);
+    out.add(Period(ruler, start, end, true));
     // Bhuktis (sub-periods) inside the dasha: proportional to the rulers'
     // years within the 120-year cycle, starting with the dasha lord.
-    var st = t;
+    var st = start;
     for (var k = 0; k < 9; k++) {
       final sr = order[(i + k) % 9];
-      final sl = len * lens[sr]! / 120.0;
-      final en = _years(st, sl);
+      final sl = full * lens[sr]! / 120.0;
+      final en = vAdd(st, sl);
       out.add(Period(sr, st, en, false));
       st = en;
     }

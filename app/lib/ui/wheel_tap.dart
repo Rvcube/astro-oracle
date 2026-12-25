@@ -122,6 +122,8 @@ void handleWheelTap({
   List<OverlayAspect>? ovAspects,
   List<double>? ovHouses,
   bool baseAspects = true,
+  List<BodyPosition>? extraBodies,
+  Set<String> hidden = const <String>{},
 }) {
   final cx = size.width / 2, cy = size.height / 2;
   final r = size.shortestSide / 2 - 4;
@@ -181,6 +183,7 @@ void handleWheelTap({
   double best = 7;
   void scan(List<BodyPosition> list) {
     for (final b in list) {
+      if (hidden.contains(b.key)) continue;
       final inner = dist > r * 0.20 && dist < r * 0.52;
       final outer = dist > r * 0.72 && dist < r * 0.90;
       final nearDot = (dist - dotR).abs() < r * 0.03;
@@ -197,6 +200,7 @@ void handleWheelTap({
   }
 
   scan(chart.bodies);
+  if (extraBodies != null) scan(extraBodies!);
   if (ov) scan(ovBodies!);
   if (hit != null) {
     showInfoSheet(context, hit!.nameRu, [

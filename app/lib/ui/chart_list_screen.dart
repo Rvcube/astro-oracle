@@ -9,6 +9,8 @@ import 'chart_wheel.dart';
 import 'wheel_tap.dart';
 import 'time_header.dart';
 import 'techniques.dart';
+import 'wheel_extras.dart';
+import 'graphs.dart';
 import '../data/city_search.dart';
 import '../data/fixed_stars.dart';
 import '../data/dignities.dart';
@@ -43,10 +45,44 @@ class _ChartListScreenState extends State<ChartListScreen> {
   int _houseSystem = 0; // 0 Placidus, 1 Koch, 2 Equal, 3 Whole sign
   bool _timeArmed = false; // wheel/swipe time control only after a unit tap
   int _zodiac = 0; // 0 Tropical, 1 Sidereal (Lahiri)
+  /// Body keys hidden from the wheels via the "Планеты и светила" submenu.
+  /// Lilith and the nodes start off; the core planets start on.
+  final Set<String> _hidden = <String>{'Lilith', 'NodeN', 'NodeS'};
+
+  static const _stateKey = 'home_state';
+
+  void _loadState() {
+    try {
+      final m = ChartStorage.state(_stateKey);
+      if (m == null) return;
+      _slot1 = m['slot1'] as String?;
+      _role2 = SecondRole.values.firstWhere((r) => r.name == m['role2'],
+          orElse: () => SecondRole.transit);
+      _saved2Id = m['saved2'] as String?;
+      _off1Min = (m['off1'] as num?)?.toDouble() ?? 0;
+      _off2Min = (m['off2'] as num?)?.toDouble() ?? 0;
+      _view = _HomeView.values.firstWhere((v) => v.name == m['view'],
+          orElse: () => _HomeView.solo1);
+    } catch (_) {
+      // corrupt state: ignore, keep defaults.
+    }
+  }
+
+  void _saveState() {
+    ChartStorage.putState(_stateKey, {
+      'slot1': _slot1,
+      'role2': _role2.name,
+      'saved2': _saved2Id,
+      'off1': _off1Min,
+      'off2': _off2Min,
+      'view': _view.name,
+    });
+  }
 
   @override
   void initState() {
     super.initState();
+    _loadState();
     _reload();
     _tick = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted) setState(() {});
@@ -99,22 +135,38 @@ class _ChartListScreenState extends State<ChartListScreen> {
     final now = DateTime.now();
     final saved = _byId(_slot1);
     DateTime base;
+    ChartInput input;
     if (saved == null) {
       base = now.add(Duration(milliseconds: (_off1Min * 60000).round()));
+      final u = base.toUtc();
+      input = ChartInput(
+          u.year,
+          u.month,
+          u.day,
+          u.hour + u.minute / 60.0 + u.second / 3600.0,
+          _lat(),
+          _lon(),
+          '');
     } else {
       base = DateTime(saved.year, saved.month, saved.day, saved.hour,
               saved.minute)
           .add(Duration(milliseconds: (_off1Min * 60000).round()));
+      // The saved clock time is LOCAL to its place: subtract its timezone
+      // (plus the user offset) to get UT, instead of the browser's zone.
+      final wallUtc = DateTime.utc(
+              saved.year, saved.month, saved.day, saved.hour, saved.minute)
+          .subtract(Duration(minutes: (saved.tzOffsetHours * 60).round()))
+          .add(Duration(milliseconds: (_off1Min * 60000).round()));
+      input = ChartInput(
+          wallUtc.year,
+          wallUtc.month,
+          wallUtc.day,
+          wallUtc.hour + wallUtc.minute / 60.0 + wallUtc.second / 3600.0,
+          _lat(),
+          _lon(),
+          '');
     }
-    final u = base.toUtc();
-    final chart = Chart.of(ChartInput(
-        u.year,
-        u.month,
-        u.day,
-        u.hour + u.minute / 60.0 + u.second / 3600.0 + _off1Min / 60.0,
-        _lat(),
-        _lon(),
-        ''));
+    final chart = Chart.of(input);
     return (chart, base);
   }
 
@@ -157,7 +209,11 @@ class _ChartListScreenState extends State<ChartListScreen> {
       case SecondRole.solar:
         final natMid = DateTime(chart1.input.year, chart1.input.month,
             chart1.input.day, chart1.input.hourUt.floor());
-        final sm = solarReturnMoment(natMid, moment1);
+        // The solar year in force at the moment set for map 2.
+        final base2 = DateTime.now()
+            .add(Duration(milliseconds: (off2 * 60000).round()))
+            .toUtc();
+        final sm = solarReturnMoment(natMid, base2);
         final u = sm.toUtc();
         return (
             Chart.of(ChartInput(
@@ -566,8 +622,69 @@ class _ChartListScreenState extends State<ChartListScreen> {
                 _openZodiacMenu();
               },
             ),
+            ListTile(
+              leading: const Icon(Icons.public, color: kAccent),
+              title: const Text('Планеты и светила',
+                  style: TextStyle(color: kText)),
+              subtitle: const Text(
+                  'какие тела показывать на карте',
+                  style: TextStyle(color: kMuted, fontSize: 12)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _openPlanetsMenu();
+              },
+            ),
             const SizedBox(height: 8),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// Submenu of "Ещё": toggle every body shown on the wheel, including
+  /// Lilith and the mean nodes.
+  void _openPlanetsMenu() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: kCard,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: StatefulBuilder(
+          builder: (ctx2, setSheetState) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text('Планеты и светила',
+                      style: TextStyle(
+                          color: kAccent,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600)),
+                ),
+                for (final (key, name) in WheelExtras.toggleOrder)
+                  CheckboxListTile(
+                    value: !_hidden.contains(key),
+                    activeColor: kAccent,
+                    checkColor: kBg,
+                    dense: true,
+                    title: Text(name,
+                        style: const TextStyle(color: kText)),
+                    onChanged: (v) {
+                      setState(() {
+                        if (v == true) {
+                          _hidden.remove(key);
+                        } else {
+                          _hidden.add(key);
+                        }
+                      });
+                      setSheetState(() {});
+                    },
+                  ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -712,7 +829,15 @@ class _ChartListScreenState extends State<ChartListScreen> {
     var variant = FirdariaVariant.hand;
     final open = <int>{}; // opened major-period groups
     return StatefulBuilder(builder: (ctx, setSheet) {
-      final base = moment1;
+      // UT moment: the periods engine reads components as UT.
+      final saved = _byId(_slot1);
+      final base = saved == null
+          ? moment1.toUtc()
+          : DateTime.utc(saved.year, saved.month, saved.day, saved.hour,
+                  saved.minute)
+              .subtract(
+                  Duration(minutes: (saved.tzOffsetHours * 60).round()))
+              .add(Duration(milliseconds: (_off1Min * 60000).round()));
       final periods = firdaria(base, variant, lat: _lat(), lonEast: _lon());
       String fmt(DateTime t) =>
           '${t.day.toString().padLeft(2, '0')}.'
@@ -817,19 +942,26 @@ class _ChartListScreenState extends State<ChartListScreen> {
       (180.0, 'Оппозиция', 8.0),
     ];
     final rows = <String>[];
-    for (final b1 in c1.bodies) {
-      for (final b2 in c2.bodies) {
+    final edges = <(int, int, double, double)>[];
+    for (var i1 = 0; i1 < c1.bodies.length; i1++) {
+      for (var i2 = 0; i2 < c2.bodies.length; i2++) {
+        final b1 = c1.bodies[i1];
+        final b2 = c2.bodies[i2];
         final d = angularDistance(b1.lon, b2.lon);
         for (final (angle, name, orb) in table) {
           if ((d - angle).abs() <= orb) {
             rows.add('${b1.nameRu} — ${b2.nameRu}: $name  '
                 '(орб ${(d - angle).abs().toStringAsFixed(1)}°)');
+            edges.add((i1, i2, angle, (d - angle).abs()));
           }
         }
       }
     }
     if (rows.isEmpty) rows.add('Между картами нет мажорных аспектов');
-    return _plainListBody('Синастрия: карта 1 × карта 2', rows);
+    return _listBodyWithGraph(
+        'Синастрия: карта 1 × карта 2',
+        SynastryGraph(c1.bodies, c2.bodies, edges),
+        rows);
   }
 
   /// Planet chains: groups of planets connected by aspects of map 1.
@@ -843,6 +975,7 @@ class _ChartListScreenState extends State<ChartListScreen> {
     }
     final seen = List<bool>.filled(c1.bodies.length, false);
     final rows = <String>[];
+    final comps = <List<int>>[];
     for (var i = 0; i < c1.bodies.length; i++) {
       if (seen[i] || adj[i].isEmpty) continue;
       final stack = [i];
@@ -860,6 +993,7 @@ class _ChartListScreenState extends State<ChartListScreen> {
         }
       }
       comp.sort((x, y) => c1.bodies[x].lon.compareTo(c1.bodies[y].lon));
+      comps.add(comp);
       rows.add(comp.map((x) => c1.bodies[x].nameRu).join(' — '));
       for (var x = 0; x < comp.length - 1; x++) {
         for (final a in adj[comp[x]]) {
@@ -873,7 +1007,8 @@ class _ChartListScreenState extends State<ChartListScreen> {
       }
     }
     if (rows.isEmpty) rows.add('Нет связанных планет');
-    return _plainListBody('Цепочки планет', rows);
+    return _listBodyWithGraph(
+        'Цепочки планет', ChainsGraph(c1, comps, adj), rows);
   }
 
   /// Lunar phase calendar for the next 30 days.
@@ -909,6 +1044,30 @@ class _ChartListScreenState extends State<ChartListScreen> {
     return _plainListBody('Календарь фаз Луны (30 дней)', rows);
   }
 
+  /// List body with a graph header above the textual rows.
+  Widget _listBodyWithGraph(String title, Widget graph, List<String> rows) {
+    return ListView(
+      shrinkWrap: true,
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(title,
+            style: const TextStyle(
+                color: kAccent,
+                fontSize: 18,
+                fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        graph,
+        const SizedBox(height: 12),
+        for (final r in rows)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Text(r,
+                style: const TextStyle(color: kText, fontSize: 13)),
+          ),
+      ],
+    );
+  }
+
   Widget _plainListBody(String title, List<String> rows) {
     return ListView(
       shrinkWrap: true,
@@ -932,7 +1091,9 @@ class _ChartListScreenState extends State<ChartListScreen> {
 
   Widget _starsBody(Chart c, DateTime moment) {
     final planets = {for (final b in c.bodies) b.nameRu: b.lon};
-    final conj = findStarConjunctions(planets, moment.year);
+    // Wide orb: fixed stars drift (precession) and ephemerides differ,
+    // so a 1° window missed real conjunctions like Rigel–Sun.
+    final conj = findStarConjunctions(planets, moment.year, orb: 2.5);
     return ListView(
       shrinkWrap: true,
       padding: const EdgeInsets.all(16),
@@ -1073,6 +1234,9 @@ class _ChartListScreenState extends State<ChartListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Persist the home selections so reopening the app restores the last
+    // state the user left the first chart in.
+    _saveState();
     final (chart1, moment1) = _wheel1();
     final (chart2, moment2) = _wheel2();
     final narrow = MediaQuery.sizeOf(context).width < 520;
@@ -1110,6 +1274,8 @@ class _ChartListScreenState extends State<ChartListScreen> {
             overlayAspects: ovA,
             overlayHouses: ovH,
             showBaseAspects: baseAsp,
+            extraBodies: WheelExtras.of(c),
+            hidden: _hidden,
             onVerticalDrag: drag,
             onTap: (p, s) => handleWheelTap(
                 pos: p,
@@ -1119,7 +1285,9 @@ class _ChartListScreenState extends State<ChartListScreen> {
                 ovBodies: ovB,
                 ovAspects: ovA,
                 ovHouses: ovH,
-                baseAspects: baseAsp),
+                baseAspects: baseAsp,
+                extraBodies: WheelExtras.of(c),
+                hidden: _hidden),
           ),
         );
 

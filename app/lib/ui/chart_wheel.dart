@@ -17,6 +17,9 @@ const Map<String, String> _glyphs = {
   'Neptune': '♆',
   // PLUTO FORM TWO (U+2BD3) — user-requested Pluto glyph.
   'Pluto': '⯓',
+  'Lilith': '⚸',
+  'NodeN': '☊',
+  'NodeS': '☋',
 };
 
 const List<String> _signGlyphs = [
@@ -39,11 +42,12 @@ Offset _point(double cx, double cy, double r, double visualAngleDeg) {
 
 /// One marker to place on the planet ring.
 class _Marker {
+  final String key;
   final double lon;
   final bool overlay;
   final String glyph;
   final double speed;
-  _Marker(this.lon, this.overlay, this.glyph, this.speed);
+  _Marker(this.key, this.lon, this.overlay, this.glyph, this.speed);
 }
 
 /// An aspect to draw between two overlay/natal longitudes.
@@ -60,11 +64,17 @@ class ChartWheelPainter extends CustomPainter {
   final List<OverlayAspect>? overlayAspects;
   final List<double>? overlayHouses;
   final bool showBaseAspects;
+  /// Additional display bodies (Lilith, nodes) not part of the core chart.
+  final List<BodyPosition>? extraBodies;
+  /// Body keys hidden from the wheel via the planets submenu.
+  final Set<String> hidden;
   ChartWheelPainter(this.chart,
       {this.overlayBodies,
       this.overlayAspects,
       this.overlayHouses,
-      this.showBaseAspects = true});
+      this.showBaseAspects = true,
+      this.extraBodies,
+      this.hidden = const <String>{}});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -155,24 +165,28 @@ class ChartWheelPainter extends CustomPainter {
     // --- Planet glyphs: positions first (aspects connect glyph centres) ---
     final markers = <_Marker>[];
     for (final b in chart.bodies) {
-      markers.add(_Marker(b.lon, false, _glyphWithRetro(b), b.speed));
+      markers.add(_Marker(b.key, b.lon, false, _glyphWithRetro(b), b.speed));
     }
     if (ov) {
       for (final b in overlayBodies!) {
-        markers.add(_Marker(b.lon, true, _glyphWithRetro(b), b.speed));
+        markers.add(
+            _Marker(b.key, b.lon, true, _glyphWithRetro(b), b.speed));
       }
+    }
+    for (final b in extraBodies ?? const <BodyPosition>[]) {
+      markers.add(_Marker(b.key, b.lon, false, _glyphWithRetro(b), b.speed));
     }
     markers.sort((a, b) => a.lon.compareTo(b.lon));
 
     // Glyph levels: planets walk one level near the sector's inner/central
     // part; when glyphs would overlap, one of them steps outward.
-    // Levels sit a bit further out so glyphs never cover the dots.
-    // Both charts walk the same outer band as in the solo view; overlay
-    // glyphs start from the innermost level so their leader lines stay
-    // shorter than the natal ones.
+    // Overlay mode: the first chart walks the INNER circle (near the centre,
+    // inside its own house band), the second chart the outer band without
+    // leader lines. Single mode: both in the outer band.
     const band = [0.77, 0.815, 0.855, 0.885];
+    const innerBand = [0.335, 0.375, 0.415, 0.455];
     final levelsOv = band;
-    final levelsBase = band;
+    final levelsBase = ov ? innerBand : band;
     const levelMinAng = [10.0, 12.0, 14.0, 16.0];
     final lastOv = List<double>.filled(levelsOv.length, -1e9);
     final lastBase = List<double>.filled(levelsBase.length, -1e9);
@@ -180,6 +194,7 @@ class ChartWheelPainter extends CustomPainter {
     final glyphDraws = <_GlyphDraw>[];
 
     for (final m in markers) {
+      if (hidden.contains(m.key)) continue;
       final vaM = va(m.lon);
       final levels = m.overlay ? levelsOv : levelsBase;
       final last = m.overlay ? lastOv : lastBase;
@@ -195,24 +210,20 @@ class ChartWheelPainter extends CustomPainter {
       // Dot on the inner circle of this chart's house band: the exact
       // position; the glyph sits inside the sector body and is connected
       // to the dot by a leader line. Aspects are drawn from the dots.
-      // Dots of BOTH charts sit on the same inner circle in overlay mode.
+      // In overlay mode the second chart gets NO dot and NO leader line:
+      // its glyph floats in the outer band, aspects still anchor at the
+      // shared inner circle.
       final dotR = rHouseIn;
       final dotP = _point(cx, cy, dotR, vaM);
       posByLon[m.lon] = dotP;
       final glyphP = _point(cx, cy, r * levels[level], vaM);
-      canvas.drawLine(
-          dotP,
-          glyphP,
-          Paint()
-            ..strokeWidth = 0.8
-            ..color =
-                (m.overlay ? kOverlay : kAccent).withValues(alpha: 0.55));
-      if (m.overlay) {
-        canvas.drawCircle(dotP, r * 0.010, Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.0
-          ..color = kOverlay);
-      } else {
+      if (!m.overlay) {
+        canvas.drawLine(
+            dotP,
+            glyphP,
+            Paint()
+              ..strokeWidth = 0.8
+              ..color = kAccent.withValues(alpha: 0.55));
         canvas.drawCircle(dotP, r * 0.011, Paint()..color = kAccent);
       }
       final gSize = r * 0.066 * glyphBoost;
@@ -222,9 +233,11 @@ class ChartWheelPainter extends CustomPainter {
       glyphDraws.add(
           _GlyphDraw(glyphP, m.glyph, gSize, m.overlay ? kOverlay : kText));
       // Motion status: R retrograde, S stationary, RS stationary retrograde.
+      // Stationary window is narrow (0.005 deg/day) so S flashes only right
+      // at the turn, like the ephemerides' "stationary" marks.
       final sp = m.speed;
       final mark =
-          sp > 0.01 ? '' : (sp >= 0 ? 'S' : (sp > -0.01 ? 'RS' : 'R'));
+          sp > 0.005 ? '' : (sp >= 0 ? 'S' : (sp > -0.005 ? 'RS' : 'R'));
       if (mark.isNotEmpty) {
         _text(
             canvas,
@@ -505,6 +518,8 @@ class ChartWheel extends StatefulWidget {
   final void Function(double dx)? onHorizontalDrag;
   final void Function(double dy)? onVerticalDrag;
   final bool showBaseAspects;
+  final List<BodyPosition>? extraBodies;
+  final Set<String> hidden;
   const ChartWheel(
       {super.key,
       required this.chart,
@@ -514,7 +529,9 @@ class ChartWheel extends StatefulWidget {
       this.onTap,
       this.onHorizontalDrag,
       this.onVerticalDrag,
-      this.showBaseAspects = true});
+      this.showBaseAspects = true,
+      this.extraBodies,
+      this.hidden = const <String>{}});
 
   @override
   State<ChartWheel> createState() => _ChartWheelState();
@@ -610,7 +627,9 @@ class _ChartWheelState extends State<ChartWheel> {
                         overlayBodies: widget.overlayBodies,
                         overlayAspects: widget.overlayAspects,
                         overlayHouses: widget.overlayHouses,
-                        showBaseAspects: widget.showBaseAspects)),
+                        showBaseAspects: widget.showBaseAspects,
+                        extraBodies: widget.extraBodies,
+                        hidden: widget.hidden)),
               ),
             ),
           ),

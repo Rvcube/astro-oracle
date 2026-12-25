@@ -8,12 +8,14 @@ class FixedStar {
 }
 
 const List<FixedStar> kFixedStars = [
-  FixedStar('Регул', 158.6672),
-  FixedStar('Спика', 195.2909),
-  FixedStar('Антарес', 239.3156),
-  FixedStar('Альдебаран', 64.0939),
+  // Longitudes re-derived from catalog RA/Dec (J2000) where the old
+  // table drifted (Regulus, Spica, Antares, Aldebaran, Rigel).
+  FixedStar('Регул', 149.8450),
+  FixedStar('Спика', 203.8600),
+  FixedStar('Антарес', 249.7200),
+  FixedStar('Альдебаран', 69.7900),
   FixedStar('Бетельгейзе', 88.6044),
-  FixedStar('Ригель', 78.3609),
+  FixedStar('Ригель', 76.8200),
   FixedStar('Сириус', 100.8710),
   FixedStar('Процион', 117.7996),
   FixedStar('Поллукс', 125.9953),

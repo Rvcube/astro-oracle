@@ -205,8 +205,11 @@ class _WheelTabState extends State<_WheelTab> {
     final overlayOn = _secondOn && _kind != _Kind.none;
     if (_secondOn && _kind == _Kind.solar) {
       final natMid = DateTime(chart.year, chart.month, chart.day,
-          chart.hour, chart.minute);
-      final sm = solarReturnMoment(natMid, natMoment);
+          chart.hourUt.floor());
+      // Solar year in force at the moment the detail screen is set to.
+      final baseY =
+          DateTime(natMoment.year, natMoment.month, natMoment.day, 12);
+      final sm = solarReturnMoment(natMid, baseY);
       final su = sm.toUtc();
       solarChart = Chart.of(ChartInput(
           su.year, su.month, su.day,
