@@ -36,10 +36,12 @@ class _ChartListScreenState extends State<ChartListScreen> {
   double _off1Min = 0; // time shift of wheel 1, in minutes
   double _off2Min = 0; // time shift of wheel 2, in minutes
   String? _slot1; // null = now; kNowId = now; else saved id
-  SecondRole _role2 = SecondRole.saved;
+  SecondRole _role2 = SecondRole.transit;
   String? _saved2Id;
   _HomeView _view = _HomeView.solo1;
   ({String name, double lat, double lon})? _customPlace;
+  int _houseSystem = 0; // 0 Placidus, 1 Koch, 2 Equal, 3 Whole sign
+  int _zodiac = 0; // 0 Tropical, 1 Sidereal (Lahiri)
 
   @override
   void initState() {
@@ -88,7 +90,9 @@ class _ChartListScreenState extends State<ChartListScreen> {
   // --- the two wheels -------------------------------------------------
 
   /// Wheel 1: its chart + its moment.
-  (Chart, DateTime) _wheel1() {
+  (Chart, DateTime) _wheel1() => _adjT(_wheel1Raw());
+
+  (Chart, DateTime) _wheel1Raw() {
     final now = DateTime.now();
     final saved = _byId(_slot1);
     DateTime base;
@@ -112,8 +116,10 @@ class _ChartListScreenState extends State<ChartListScreen> {
   }
 
   /// Wheel 2: derived from its role; returns chart + its moment.
-  (Chart, DateTime) _wheel2() {
-    final (chart1, moment1) = _wheel1();
+  (Chart, DateTime) _wheel2() => _adjT(_wheel2Raw());
+
+  (Chart, DateTime) _wheel2Raw() {
+    final (chart1, moment1) = _wheel1Raw();
     final off2 = _off2Min;
     switch (_role2) {
       case SecondRole.transit:
@@ -264,7 +270,16 @@ class _ChartListScreenState extends State<ChartListScreen> {
                   child: Text('Пока нет сохранённых карт.',
                       style: TextStyle(color: kMuted)),
                 ),
-              for (final c in _charts)
+              for (final kind in const ['natal', 'event']) ...[
+                if (_charts.any((c) => c.kind == kind))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 2),
+                    child: Text(
+                        kind == 'natal' ? 'Нативы' : 'События',
+                        style: const TextStyle(
+                            color: kMuted, fontSize: 12)),
+                  ),
+                for (final c in _charts.where((c) => c.kind == kind))
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(c.name,
@@ -286,6 +301,7 @@ class _ChartListScreenState extends State<ChartListScreen> {
                     _openDetail(c);
                   },
                 ),
+              ],
               const Divider(),
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -464,6 +480,13 @@ class _ChartListScreenState extends State<ChartListScreen> {
                     style: TextStyle(color: kText)),
                 onTap: () => set(_HomeView.solo2)),
             ListTile(
+                leading: const Icon(Icons.view_agenda, color: kAccent),
+                title: const Text('Две карты',
+                    style: TextStyle(color: kText)),
+                subtitle: const Text('два колеса рядом',
+                    style: TextStyle(color: kMuted, fontSize: 12)),
+                onTap: () => set(_HomeView.both)),
+            ListTile(
                 leading: const Icon(Icons.layers, color: kAccent),
                 title: const Text('Совмещённая карта',
                     style: TextStyle(color: kText)),
@@ -509,10 +532,28 @@ class _ChartListScreenState extends State<ChartListScreen> {
                       fontWeight: FontWeight.w600)),
             ),
             ListTile(
-              leading: const Icon(Icons.hourglass_empty, color: kMuted),
-              title: const Text('Раздел в разработке',
-                  style: TextStyle(color: kMuted)),
-              onTap: () => Navigator.pop(ctx),
+              leading: const Icon(Icons.grid_on, color: kAccent),
+              title: const Text('Дома',
+                  style: TextStyle(color: kText)),
+              subtitle: Text(
+                  'система домов: ${const ['Пласцидус', 'Кох', 'Равнодомный', 'Целый знак'][_houseSystem]}',
+                  style: const TextStyle(color: kMuted, fontSize: 12)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _openHousesMenu();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.all_inclusive, color: kAccent),
+              title: const Text('Зодиак',
+                  style: TextStyle(color: kText)),
+              subtitle: Text(
+                  _zodiac == 0 ? 'Тропический' : 'Сидерический (Лахири)',
+                  style: const TextStyle(color: kMuted, fontSize: 12)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _openZodiacMenu();
+              },
             ),
             const SizedBox(height: 8),
           ],
@@ -1024,17 +1065,18 @@ class _ChartListScreenState extends State<ChartListScreen> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: [
-                  _segChip('Карта 1: ${_slotLabel(_slot1)}', false,
-                      _pickSlot1),
-                  _segChip(
-                      'Карта 2: ${secondRoleNames[_role2]}',
-                      false,
-                      _pickSlot2),
-                ],
+              child: GestureDetector(
+                onTap: _openMapPicker,
+                child: Row(children: [
+                  Expanded(
+                    child: Text(_modeTitle(),
+                        style: const TextStyle(
+                            color: kAccent,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600)),
+                  ),
+                  const Icon(Icons.unfold_more, color: kMuted, size: 18),
+                ]),
               ),
             ),
             Expanded(child: body),
@@ -1056,7 +1098,258 @@ class _ChartListScreenState extends State<ChartListScreen> {
       '${t.minute.toString().padLeft(2, '0')}';
 
   String _slotLabel(String? id) {
-    if (id == null || id == kNowId) return 'Сейчас';
-    return _byId(id)?.name ?? 'Сейчас';
+    if (id == null || id == kNowId) return 'Транзит';
+    return _byId(id)?.name ?? 'Транзит';
+  }
+
+  String _modeTitle() {
+    final l1 = _slotLabel(_slot1);
+    final l2 = _role2 == SecondRole.saved || _role2 == SecondRole.synastry
+        ? (_byId(_saved2Id)?.name ?? 'Транзит')
+        : secondRoleNames[_role2]!;
+    switch (_view) {
+      case _HomeView.solo1:
+        return 'Карта 1: $l1';
+      case _HomeView.solo2:
+        return 'Карта 2: $l2';
+      case _HomeView.both:
+        return 'Две карты: $l1 + $l2';
+      case _HomeView.overlay:
+        return 'Совмещение: $l1 + $l2';
+      case _HomeView.composite:
+        return 'Композит: $l1 + $l2';
+    }
+  }
+
+  /// Zodiac shift (sidereal Lahiri) and house-system override on a chart.
+  Chart _adjust(Chart c) {
+    var base = c;
+    if (_houseSystem == 1) base = Chart.of(c.input, koch: true);
+    var lons = [for (final b in base.bodies) b.lon];
+    var houses = List<double>.from(base.houses);
+    if (_zodiac == 1) {
+      final ayan = 23.85 + (base.input.year - 2000) * 50.2909 / 3600.0;
+      lons = [for (final l in lons) (l - ayan + 360.0) % 360.0];
+      houses = [for (final h in houses) (h - ayan + 360.0) % 360.0];
+    }
+    if (_houseSystem == 2) {
+      houses = [for (var i = 0; i < 12; i++) (houses[0] + 30.0 * i) % 360.0];
+    } else if (_houseSystem == 3) {
+      final a = (houses[0] ~/ 30) * 30.0;
+      houses = [for (var i = 0; i < 12; i++) (a + 30.0 * i) % 360.0];
+    }
+    return Chart.fromLons(c.input, lons, houses);
+  }
+
+  (Chart, DateTime) _adjT((Chart, DateTime) t) => (_adjust(t.$1), t.$2);
+
+  void _openMapPicker() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: kCard,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: StatefulBuilder(
+          builder: (ctx, setSheet) => ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(16),
+            children: [
+              const Text('Карта 1 — источник',
+                  style: TextStyle(
+                      color: kAccent,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              RadioListTile<String>(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                activeColor: kAccent,
+                title: const Text('Транзит (текущее время и место)',
+                    style: TextStyle(color: kText, fontSize: 15)),
+                value: kNowId,
+                groupValue: _slot1,
+                onChanged: (v) {
+                  setState(() => _slot1 = v);
+                  Navigator.pop(ctx);
+                },
+              ),
+              for (final kind in const ['natal', 'event']) ...[
+                if (_charts.any((c) => c.kind == kind))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 2),
+                    child: Text(kind == 'natal' ? 'Нативы' : 'События',
+                        style: const TextStyle(
+                            color: kMuted, fontSize: 12)),
+                  ),
+                for (final c in _charts.where((c) => c.kind == kind))
+                  RadioListTile<String>(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: kAccent,
+                    title: Text(c.name,
+                        style: const TextStyle(
+                            color: kText, fontSize: 15)),
+                    subtitle: Text(
+                        '${c.dateLabel}  ·  ${c.placeName}',
+                        style: const TextStyle(
+                            color: kMuted, fontSize: 12)),
+                    value: c.id,
+                    groupValue: _slot1,
+                    onChanged: (v) {
+                      setState(() => _slot1 = v);
+                      Navigator.pop(ctx);
+                    },
+                  ),
+              ],
+              const Divider(),
+              const Text('Карта 2 — роль',
+                  style: TextStyle(
+                      color: kAccent,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              for (final r in kSecondRoles)
+                RadioListTile<SecondRole>(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: kAccent,
+                  title: Text(secondRoleNames[r]!,
+                      style: const TextStyle(
+                          color: kText, fontSize: 15)),
+                  value: r,
+                  groupValue: _role2,
+                  onChanged: (v) {
+                    setState(() => _role2 = v ?? SecondRole.transit);
+                    setSheet(() {});
+                  },
+                ),
+              const Text(
+                  'Сохранённые карты (для «Из готовых» и «Синастрия»)',
+                  style: TextStyle(color: kMuted, fontSize: 12)),
+              RadioListTile<String>(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                activeColor: kAccent,
+                title: const Text('Транзит (текущее время)',
+                    style: TextStyle(color: kText, fontSize: 15)),
+                value: kNowId,
+                groupValue: _saved2Id,
+                onChanged: (v) {
+                  setState(() => _saved2Id = v);
+                  setSheet(() {});
+                },
+              ),
+              for (final kind in const ['natal', 'event']) ...[
+                if (_charts.any((c) => c.kind == kind))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 2),
+                    child: Text(kind == 'natal' ? 'Нативы' : 'События',
+                        style: const TextStyle(
+                            color: kMuted, fontSize: 12)),
+                  ),
+                for (final c in _charts.where((c) => c.kind == kind))
+                  RadioListTile<String>(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: kAccent,
+                    title: Text(c.name,
+                        style: const TextStyle(
+                            color: kText, fontSize: 15)),
+                    subtitle: Text(
+                        '${c.dateLabel}  ·  ${c.placeName}',
+                        style: const TextStyle(
+                            color: kMuted, fontSize: 12)),
+                    value: c.id,
+                    groupValue: _saved2Id,
+                    onChanged: (v) {
+                      setState(() => _saved2Id = v);
+                      setSheet(() {});
+                    },
+                  ),
+              ],
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openHousesMenu() {
+    const systems = ['Пласцидус', 'Кох', 'Равнодомный', 'Целый знак'];
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: kCard,
+      builder: (ctx) => SafeArea(
+        child: StatefulBuilder(
+          builder: (ctx, setSheet) => ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(16),
+            children: [
+              const Text('Дома — система',
+                  style: TextStyle(
+                      color: kAccent,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              for (var i = 0; i < systems.length; i++)
+                RadioListTile<int>(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: kAccent,
+                  title: Text(systems[i],
+                      style: const TextStyle(
+                          color: kText, fontSize: 15)),
+                  value: i,
+                  groupValue: _houseSystem,
+                  onChanged: (v) {
+                    setState(() => _houseSystem = v ?? 0);
+                    setSheet(() {});
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openZodiacMenu() {
+    const systems = ['Тропический', 'Сидерический (Лахири)'];
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: kCard,
+      builder: (ctx) => SafeArea(
+        child: StatefulBuilder(
+          builder: (ctx, setSheet) => ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(16),
+            children: [
+              const Text('Зодиак — система',
+                  style: TextStyle(
+                      color: kAccent,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              for (var i = 0; i < systems.length; i++)
+                RadioListTile<int>(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: kAccent,
+                  title: Text(systems[i],
+                      style: const TextStyle(
+                          color: kText, fontSize: 15)),
+                  value: i,
+                  groupValue: _zodiac,
+                  onChanged: (v) {
+                    setState(() => _zodiac = v ?? 0);
+                    setSheet(() {});
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

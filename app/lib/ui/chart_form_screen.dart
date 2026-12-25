@@ -19,6 +19,7 @@ class _ChartFormScreenState extends State<ChartFormScreen> {
   final _lat = TextEditingController(text: '55.75');
   final _lon = TextEditingController(text: '37.62');
   final _cityQuery = TextEditingController();
+  String _kind = 'natal';
   DateTime _date = DateTime(1990, 5, 15);
   TimeOfDay _time = const TimeOfDay(hour: 11, minute: 30);
   double _tz = 3;
@@ -134,6 +135,7 @@ class _ChartFormScreenState extends State<ChartFormScreen> {
       lat: lat,
       lon: lon,
       placeName: _place.text.trim().isEmpty ? '—' : _place.text.trim(),
+      kind: _kind,
     );
     ChartStorage.save(chart).then((_) => widget.onSaved());
     Navigator.pop(context);
@@ -149,6 +151,30 @@ class _ChartFormScreenState extends State<ChartFormScreen> {
           TextField(
               controller: _name,
               decoration: const InputDecoration(labelText: 'Имя карты')),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            children: [
+              ChoiceChip(
+                label: const Text('Натив', style: TextStyle(color: kText)),
+                selected: _kind == 'natal',
+                visualDensity: VisualDensity.compact,
+                backgroundColor: kCard,
+                selectedColor: kAccent.withValues(alpha: 0.25),
+                side: const BorderSide(color: kMuted),
+                onSelected: (_) => setState(() => _kind = 'natal'),
+              ),
+              ChoiceChip(
+                label: const Text('Событие', style: TextStyle(color: kText)),
+                selected: _kind == 'event',
+                visualDensity: VisualDensity.compact,
+                backgroundColor: kCard,
+                selectedColor: kAccent.withValues(alpha: 0.25),
+                side: const BorderSide(color: kMuted),
+                onSelected: (_) => setState(() => _kind = 'event'),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           // --- City picker: offline list + online search ---
           Row(children: [

@@ -7,6 +7,7 @@ class SavedChart {
   final double tzOffsetHours; // hours east of UTC
   final double lat, lon;
   final String placeName;
+  final String kind; // 'natal' (натив) | 'event' (событие)
 
   const SavedChart({
     required this.id,
@@ -20,6 +21,7 @@ class SavedChart {
     required this.lat,
     required this.lon,
     required this.placeName,
+    this.kind = 'natal',
   });
 
   double get hourUt => hour + minute / 60.0 - tzOffsetHours;
@@ -42,6 +44,7 @@ class SavedChart {
         'lat': lat,
         'lon': lon,
         'place': placeName,
+        'kind': kind,
       };
 
   factory SavedChart.fromMap(Map<String, dynamic> m) => SavedChart(
@@ -56,5 +59,6 @@ class SavedChart {
         lat: (m['lat'] as num).toDouble(),
         lon: (m['lon'] as num).toDouble(),
         placeName: m['place'] as String,
+        kind: (m['kind'] as String?) ?? 'natal',
       );
 }
