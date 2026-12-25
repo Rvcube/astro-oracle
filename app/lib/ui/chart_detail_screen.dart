@@ -364,7 +364,7 @@ class _WheelTabState extends State<_WheelTab> {
                     child: TimeSegments(
                       t: natT,
                       scale: uiScale > 1.0 ? 0.85 : 1.0,
-                      sel: _unit,
+                      sel: _timeArmed ? _unit : null,
                       onSel: (u) => setState(() {
                         _unit = u;
                         _timeArmed = true;

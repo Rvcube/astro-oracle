@@ -126,7 +126,9 @@ List<Period> _vimshottari(DateTime natal, double horizonYears) {
   final jd = julianDay(natal.year, natal.month,
       natal.day + natal.hour / 24.0 + natal.minute / 1440.0);
   final tt = ttFromUt(jd, natal.year);
-  final moon = moonPosition(tt)[0];
+  final moonT = moonPosition(tt)[0];
+  // Vedic astrology is sidereal: Lahiri (Chitrapaksha) ayanamsa.
+  final moon = (moonT - _lahiriAyanamsa(natal.year) + 360.0) % 360.0;
   // Mean north node (Meeus, first order) for Rahu/Ketu.
   final d = jd - 2451545.0;
   final rahu = norm360(125.04452 - 0.05295377 * d);
@@ -145,12 +147,14 @@ List<Period> _vimshottari(DateTime natal, double horizonYears) {
     'Кету': 7.0,
     'Венера': 20.0
   };
-  final nak = (moon / 13.3333333333).floor() % 9;
+  final nakIdx = (moon / 13.3333333333).floor() % 27;
   final frac = 1.0 - (moon % 13.3333333333) / 13.3333333333;
+  // Lord of the nakshatra = its position in the dasha cycle:
+  // Ashwini(0)→Ketu, Bharani(1)→Venus, Krittika(2)→Sun, Rohini(3)→Moon, ...
   final out = <Period>[];
   var t = natal;
   var first = true;
-  var i = nak;
+  var i = (nakIdx + 7) % 9;
   while (out.isEmpty || true) {
     final ruler = order[i % 9];
     final full = lens[ruler]!;
@@ -163,4 +167,27 @@ List<Period> _vimshottari(DateTime natal, double horizonYears) {
     if (_years(natal, horizonYears).isBefore(end)) break;
   }
   return out;
+}
+/// Lahiri (Chitrapaksha) ayanamsa in degrees for [year].
+double _lahiriAyanamsa(int year) =>
+    23.85 + (year - 2000) * 50.2909 / 3600.0;
+
+/// The 27 nakshatras (lunar mansions), sidereal zodiac.
+const List<String> kNakshatraNames = [
+  'Ашвини', 'Бхарани', 'Криттика', 'Рохини', 'Мригашира', 'Ардра',
+  'Пунарвасу', 'Пушья', 'Ашлеша', 'Мага', 'Пурва-пхалгуни',
+  'Уттара-пхалгуни', 'Хаста', 'Читра', 'Свати', 'Вишакха', 'Анурадха',
+  'Джьештха', 'Мула', 'Пурва-ашадха', 'Уттара-ашадха', 'Шравана',
+  'Дханишта', 'Шатабхиша', 'Пурва-бхадрапада', 'Уттара-бхадрапада',
+  'Ревати',
+];
+
+/// Moon's nakshatra (sidereal, Lahiri) at the moment of [natal].
+String vimshottariNakshatra(DateTime natal) {
+  final jd = julianDay(natal.year, natal.month,
+      natal.day + natal.hour / 24.0 + natal.minute / 1440.0);
+  final tt = ttFromUt(jd, natal.year);
+  final moon =
+      (moonPosition(tt)[0] - _lahiriAyanamsa(natal.year) + 360.0) % 360.0;
+  return kNakshatraNames[(moon / 13.3333333333).floor() % 27];
 }
