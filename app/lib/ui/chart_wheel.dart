@@ -42,7 +42,8 @@ class _Marker {
   final double lon;
   final bool overlay;
   final String glyph;
-  _Marker(this.lon, this.overlay, this.glyph);
+  final double speed;
+  _Marker(this.lon, this.overlay, this.glyph, this.speed);
 }
 
 /// An aspect to draw between two overlay/natal longitudes.
@@ -154,11 +155,11 @@ class ChartWheelPainter extends CustomPainter {
     // --- Planet glyphs: positions first (aspects connect glyph centres) ---
     final markers = <_Marker>[];
     for (final b in chart.bodies) {
-      markers.add(_Marker(b.lon, false, _glyphWithRetro(b)));
+      markers.add(_Marker(b.lon, false, _glyphWithRetro(b), b.speed));
     }
     if (ov) {
       for (final b in overlayBodies!) {
-        markers.add(_Marker(b.lon, true, _glyphWithRetro(b)));
+        markers.add(_Marker(b.lon, true, _glyphWithRetro(b), b.speed));
       }
     }
     markers.sort((a, b) => a.lon.compareTo(b.lon));
@@ -166,10 +167,12 @@ class ChartWheelPainter extends CustomPainter {
     // Glyph levels: planets walk one level near the sector's inner/central
     // part; when glyphs would overlap, one of them steps outward.
     // Levels sit a bit further out so glyphs never cover the dots.
-    final levelsOv = [0.77, 0.815, 0.855, 0.885];
-    final levelsBase = ov
-        ? [0.40, 0.345, 0.29, 0.235]
-        : [0.77, 0.815, 0.855, 0.885];
+    // Both charts walk the same outer band as in the solo view; overlay
+    // glyphs start from the innermost level so their leader lines stay
+    // shorter than the natal ones.
+    const band = [0.77, 0.815, 0.855, 0.885];
+    final levelsOv = band;
+    final levelsBase = band;
     const levelMinAng = [10.0, 12.0, 14.0, 16.0];
     final lastOv = List<double>.filled(levelsOv.length, -1e9);
     final lastBase = List<double>.filled(levelsBase.length, -1e9);
@@ -205,19 +208,32 @@ class ChartWheelPainter extends CustomPainter {
             ..color =
                 (m.overlay ? kOverlay : kAccent).withValues(alpha: 0.55));
       if (m.overlay) {
-        canvas.drawCircle(dotP, r * 0.012, Paint()
+        canvas.drawCircle(dotP, r * 0.010, Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
+          ..strokeWidth = 1.0
           ..color = kOverlay);
       } else {
         canvas.drawCircle(dotP, r * 0.011, Paint()..color = kAccent);
       }
-      final gSize = r * (m.overlay ? 0.058 : 0.066) * glyphBoost;
+      final gSize = r * 0.066 * glyphBoost;
       // halo so glyphs stay readable when crowded
       canvas.drawCircle(glyphP, gSize * 0.72,
           Paint()..color = kBg.withValues(alpha: 0.9));
       glyphDraws.add(
           _GlyphDraw(glyphP, m.glyph, gSize, m.overlay ? kOverlay : kText));
+      // Motion status: R retrograde, S stationary, RS stationary retrograde.
+      final sp = m.speed;
+      final mark =
+          sp > 0.01 ? '' : (sp >= 0 ? 'S' : (sp > -0.01 ? 'RS' : 'R'));
+      if (mark.isNotEmpty) {
+        _text(
+            canvas,
+            mark,
+            Offset(glyphP.dx + gSize * 0.50, glyphP.dy + gSize * 0.58),
+            size: gSize * 0.42,
+            color: (m.overlay ? kOverlay : kAccent)
+                .withValues(alpha: 0.95));
+      }
     }
 
     // --- Aspect lines between glyph centres ---
@@ -296,8 +312,8 @@ class ChartWheelPainter extends CustomPainter {
   }
 
   /// Conjunction marker: a half circle whose ends sit exactly on the two
-  /// planet dots (diameter = distance between them), bulging outwards into
-  /// the house zone; for near-exact conjunctions the same half circle is
+  /// planet dots (diameter = distance between them), bulging INWARDS into
+  /// the aspect field; for near-exact conjunctions the same half circle is
   /// drawn with a minimum radius, anchored at the planet dot.
   void _drawConjunction(Canvas canvas, double cx, double cy, double r,
       Offset pa, Offset pb, double orb, Color color) {
@@ -311,18 +327,19 @@ class ChartWheelPainter extends CustomPainter {
     final vaMid = _visualAngleOf(mid, cx, cy);
     if (h < minR) {
       // Near-exact conjunction: a full circle whose EDGE passes through the
-      // conjunction point (the planet dot) — it "starts" at the dot, not
-      // from the side — and bulges radially outward into the house zone.
+      // conjunction point (the planet dot), bulging radially inwards.
       final ux = math.cos(vaMid * math.pi / 180.0);
       final uy = -math.sin(vaMid * math.pi / 180.0);
-      final c = Offset(mid.dx + minR * ux, mid.dy + minR * uy);
+      final c = Offset(mid.dx - minR * ux, mid.dy - minR * uy);
       canvas.drawCircle(c, minR, paint);
       return;
     }
-    // ends on the dots: arc from angle(M->A) to angle(M->B) via outward side
+    // ends on the dots: arc from angle(M->A) to angle(M->B) via the side
+    // facing the wheel centre (the aspect field).
     final aA = _visualAngleOf(pa, mid.dx, mid.dy);
     final aB = _visualAngleOf(pb, mid.dx, mid.dy);
-    final ccw = ((vaMid - aA + 360) % 360) <= 180;
+    final vaC = _visualAngleOf(Offset(cx, cy), mid.dx, mid.dy);
+    final ccw = ((vaC - aA + 360) % 360) <= 180;
     if (ccw) {
       _arcAt(canvas, mid, h, aA, aA + 180, paint);
     } else {

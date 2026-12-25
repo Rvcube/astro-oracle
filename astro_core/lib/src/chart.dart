@@ -147,9 +147,28 @@ class Chart {
     final jdUt = input.jdUt;
     final tt = ttFromUt(jdUt, input.year);
     final bodies = <BodyPosition>[];
+    final tt2 = tt + 1.0;
     for (var i = 0; i < lons.length && i < bodyKeys.length; i++) {
-      bodies.add(BodyPosition(bodyKeys[i], bodyNamesRu[i], lons[i], 0, 0,
-          false, houseOf(houses, lons[i])));
+      final key = bodyKeys[i];
+      // Speed by finite difference over one day, like Chart.of.
+      double lon2;
+      switch (key) {
+        case 'Sun':
+          lon2 = sunLongitude(tt2);
+          break;
+        case 'Moon':
+          lon2 = moonPosition(tt2)[0];
+          break;
+        case 'Pluto':
+          lon2 = plutoLongitude(tt2);
+          break;
+        default:
+          lon2 = planetLongitude(planetByKey(key), tt2);
+      }
+      var d = (lon2 - lons[i]) % 360.0;
+      if (d > 180) d -= 360.0;
+      bodies.add(BodyPosition(bodyKeys[i], bodyNamesRu[i], lons[i], 0, d,
+          d < 0, houseOf(houses, lons[i])));
     }
     final aspects = <PlanetAspect>[];
     for (final hit in findAspects(lons)) {

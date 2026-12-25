@@ -351,7 +351,12 @@ class _WheelTabState extends State<_WheelTab> {
     return MediaQuery(
       data: MediaQuery.of(context)
           .copyWith(textScaler: TextScaler.linear(uiScale)),
-      child: Column(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          if (_timeArmed) setState(() => _timeArmed = false);
+        },
+        child: Column(
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -499,6 +504,7 @@ class _WheelTabState extends State<_WheelTab> {
         const SizedBox(height: 8),
       ],
     ),
+    ),
     );
   }
 
@@ -508,11 +514,11 @@ class _WheelTabState extends State<_WheelTab> {
   double _snapUnits(double offsetMin, double deltaPx) =>
       _snapWith(_unit, offsetMin, deltaPx);
 
-  /// Swipe delta in pixels -> offset snapped to whole units of [u].
+  /// Swipe delta in pixels -> offset, accumulated smoothly (no per-event
+  /// quantization, no jerks) with a slower step.
   double _snapWith(WheelStepUnit u, double offsetMin, double deltaPx) {
     final um = wheelUnitMinutes(u);
-    final k = (offsetMin / um + deltaPx * 0.25).round();
-    return k * um;
+    return offsetMin + deltaPx * 0.12 * um;
   }
 
   /// Second chart shown on its own (no overlay): two wheels side by side

@@ -161,6 +161,16 @@ List<Period> _vimshottari(DateTime natal, double horizonYears) {
     final len = first ? full * frac : full;
     final end = _years(t, len);
     out.add(Period(ruler, t, end, true));
+    // Bhuktis (sub-periods) inside the dasha: proportional to the rulers'
+    // years within the 120-year cycle, starting with the dasha lord.
+    var st = t;
+    for (var k = 0; k < 9; k++) {
+      final sr = order[(i + k) % 9];
+      final sl = len * lens[sr]! / 120.0;
+      final en = _years(st, sl);
+      out.add(Period(sr, st, en, false));
+      st = en;
+    }
     t = end;
     first = false;
     i++;

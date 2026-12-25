@@ -42,8 +42,6 @@ class _ChartListScreenState extends State<ChartListScreen> {
   ({String name, double lat, double lon})? _customPlace;
   int _houseSystem = 0; // 0 Placidus, 1 Koch, 2 Equal, 3 Whole sign
   bool _timeArmed = false; // wheel/swipe time control only after a unit tap
-  bool _showSaved1 = false;
-  bool _showSaved2 = false;
   int _zodiac = 0; // 0 Tropical, 1 Sidereal (Lahiri)
 
   @override
@@ -79,7 +77,9 @@ class _ChartListScreenState extends State<ChartListScreen> {
 
   double _snapWith(WheelStepUnit u, double offsetMin, double dy) {
     final um = wheelUnitMinutes(u);
-    return (offsetMin / um + dy * 0.25).round() * um;
+    // Smooth accumulation without per-event quantization (no jerks);
+    // slower step than before.
+    return offsetMin + dy * 0.12 * um;
   }
 
   SavedChart? _byId(String? id) {
@@ -641,13 +641,24 @@ class _ChartListScreenState extends State<ChartListScreen> {
                 leading: const Icon(Icons.history, color: kAccent),
                 title: const Text('Планетарные периоды',
                     style: TextStyle(color: kText)),
-                onTap: () => showSheet(() => _firdariaBody(true))),
+                subtitle: const Text('от текущего момента',
+                    style: TextStyle(color: kMuted)),
+                onTap: () => showSheet(() => _firdariaBody())),
             ListTile(
-                leading: const Icon(Icons.history_toggle_off,
-                    color: kAccent),
-                title: const Text('Планетарные периоды (текущее время)',
+                leading: const Icon(Icons.sync_alt, color: kAccent),
+                title: const Text('Анализ синастрии',
                     style: TextStyle(color: kText)),
-                onTap: () => showSheet(() => _firdariaBody(false))),
+                onTap: () => showSheet(() => _synastryBody())),
+            ListTile(
+                leading: const Icon(Icons.link, color: kAccent),
+                title: const Text('Цепочки планет',
+                    style: TextStyle(color: kText)),
+                onTap: () => showSheet(() => _chainsBody())),
+            ListTile(
+                leading: const Icon(Icons.calendar_month, color: kAccent),
+                title: const Text('Календарь фаз Луны',
+                    style: TextStyle(color: kText)),
+                onTap: () => showSheet(() => _calendarBody())),
             ListTile(
                 leading: const Icon(Icons.star_half, color: kAccent),
                 title: const Text('Звёзды',
@@ -694,28 +705,33 @@ class _ChartListScreenState extends State<ChartListScreen> {
         ));
   }
 
-  Widget _firdariaBody(bool fromBirth) {
-    final (chart1, moment1) = _wheel1();
-    final saved = _primarySaved();
-    final birth = saved == null
-        ? DateTime.now()
-        : DateTime(saved.year, saved.month, saved.day, saved.hour,
-            saved.minute);
+  /// Planetary periods from the CURRENT moment; sub-periods fold inside
+  /// their major period (tap a ◆ row to expand/collapse).
+  Widget _firdariaBody() {
+    final (_, moment1) = _wheel1();
     var variant = FirdariaVariant.hand;
+    final open = <int>{}; // opened major-period groups
     return StatefulBuilder(builder: (ctx, setSheet) {
-      final base = fromBirth ? birth : moment1;
+      final base = moment1;
       final periods = firdaria(base, variant, lat: _lat(), lonEast: _lon());
       String fmt(DateTime t) =>
           '${t.day.toString().padLeft(2, '0')}.'
           '${t.month.toString().padLeft(2, '0')}.'
           '${t.year}';
+      final groups = <List<Period>>[];
+      for (final p in periods) {
+        if (p.isMajor || groups.isEmpty) {
+          groups.add([p]);
+        } else {
+          groups.last.add(p);
+        }
+      }
       return ListView(
         shrinkWrap: true,
         padding: const EdgeInsets.all(16),
         children: [
-          Text(fromBirth ? 'Планетарные периоды (от рождения)'
-              : 'Планетарные периоды (от текущего момента)',
-              style: const TextStyle(
+          const Text('Планетарные периоды (от текущего момента)',
+              style: TextStyle(
                   color: kAccent,
                   fontSize: 18,
                   fontWeight: FontWeight.w600)),
@@ -727,8 +743,8 @@ class _ChartListScreenState extends State<ChartListScreen> {
               for (final v in FirdariaVariant.values)
                 ChoiceChip(
                   label: Text(kFirdariaVariantNames[v]!,
-                      style: const TextStyle(
-                          color: kText, fontSize: 12)),
+                      style:
+                          const TextStyle(color: kText, fontSize: 12)),
                   selected: variant == v,
                   visualDensity: VisualDensity.compact,
                   backgroundColor: kCard,
@@ -747,20 +763,171 @@ class _ChartListScreenState extends State<ChartListScreen> {
                   style: const TextStyle(color: kMuted, fontSize: 12)),
             ),
           const SizedBox(height: 10),
-          for (final p in periods)
-            Padding(
-              padding: EdgeInsets.only(
-                  left: p.isMajor ? 0 : 16, top: p.isMajor ? 6 : 2),
-              child: Text(
-                  '${p.isMajor ? '◆ ' : '   '}${p.ruler}:  '
-                  '${fmt(p.start)} — ${fmt(p.end)}',
-                  style: TextStyle(
-                      color: p.isMajor ? kText : kMuted,
-                      fontSize: p.isMajor ? 14 : 12)),
+          for (var gi = 0; gi < groups.length; gi++)
+            Column(
+              children: [
+                InkWell(
+                  onTap: () => setSheet(() => open.contains(gi)
+                      ? open.remove(gi)
+                      : open.add(gi)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(children: [
+                      Icon(open.contains(gi)
+                          ? Icons.expand_more
+                          : Icons.chevron_right,
+                          color: kAccent,
+                          size: 18),
+                      const SizedBox(width: 4),
+                      Expanded(
+                          child: Text(
+                              '◆ ${groups[gi].first.ruler}:  '
+                              '${fmt(groups[gi].first.start)} — '
+                              '${fmt(groups[gi].first.end)}',
+                              style: const TextStyle(
+                                  color: kText, fontSize: 14))),
+                    ]),
+                  ),
+                ),
+                if (open.contains(gi))
+                  for (final p in groups[gi].skip(1))
+                    Padding(
+                      padding: const EdgeInsets.only(left: 26, top: 2),
+                      child: Text(
+                          '   ${p.ruler}:  ${fmt(p.start)} — ${fmt(p.end)}',
+                          style: const TextStyle(
+                              color: kMuted, fontSize: 12)),
+                    ),
+              ],
             ),
         ],
       );
     });
+  }
+
+  /// Synastry: cross-aspects between the planets of map 1 and map 2.
+  Widget _synastryBody() {
+    final (c1, m1) = _wheel1();
+    final (c2, m2) = _wheel2();
+    final table = <(double, String, double)>[
+      (0.0, 'Соединение', 8.0),
+      (60.0, 'Секстиль', 5.0),
+      (90.0, 'Квадрат', 7.0),
+      (120.0, 'Трин', 8.0),
+      (180.0, 'Оппозиция', 8.0),
+    ];
+    final rows = <String>[];
+    for (final b1 in c1.bodies) {
+      for (final b2 in c2.bodies) {
+        final d = angularDistance(b1.lon, b2.lon);
+        for (final (angle, name, orb) in table) {
+          if ((d - angle).abs() <= orb) {
+            rows.add('${b1.nameRu} — ${b2.nameRu}: $name  '
+                '(орб ${(d - angle).abs().toStringAsFixed(1)}°)');
+          }
+        }
+      }
+    }
+    if (rows.isEmpty) rows.add('Между картами нет мажорных аспектов');
+    return _plainListBody('Синастрия: карта 1 × карта 2', rows);
+  }
+
+  /// Planet chains: groups of planets connected by aspects of map 1.
+  Widget _chainsBody() {
+    final (c1, m1) = _wheel1();
+    final adj = List<List<PlanetAspect>>.generate(
+        c1.bodies.length, (_) => <PlanetAspect>[]);
+    for (final a in c1.aspects) {
+      adj[a.a].add(a);
+      adj[a.b].add(a);
+    }
+    final seen = List<bool>.filled(c1.bodies.length, false);
+    final rows = <String>[];
+    for (var i = 0; i < c1.bodies.length; i++) {
+      if (seen[i] || adj[i].isEmpty) continue;
+      final stack = [i];
+      final comp = <int>[];
+      seen[i] = true;
+      while (stack.isNotEmpty) {
+        final v = stack.removeLast();
+        comp.add(v);
+        for (final a in adj[v]) {
+          final w = a.a == v ? a.b : a.a;
+          if (!seen[w]) {
+            seen[w] = true;
+            stack.add(w);
+          }
+        }
+      }
+      comp.sort((x, y) => c1.bodies[x].lon.compareTo(c1.bodies[y].lon));
+      rows.add(comp.map((x) => c1.bodies[x].nameRu).join(' — '));
+      for (var x = 0; x < comp.length - 1; x++) {
+        for (final a in adj[comp[x]]) {
+          final w = a.a == comp[x] ? a.b : a.a;
+          if (w == comp[x + 1]) {
+            rows.add('   ${c1.bodies[comp[x]].nameRu} ${a.name} '
+                '${c1.bodies[comp[x + 1]].nameRu}');
+            break;
+          }
+        }
+      }
+    }
+    if (rows.isEmpty) rows.add('Нет связанных планет');
+    return _plainListBody('Цепочки планет', rows);
+  }
+
+  /// Lunar phase calendar for the next 30 days.
+  Widget _calendarBody() {
+    final (_, moment1) = _wheel1();
+    final rows = <String>[];
+    for (var i = 0; i < 30; i++) {
+      final d = moment1.add(Duration(days: i));
+      final jd = julianDay(d.year, d.month, d.day.toDouble());
+      final tt = ttFromUt(jd, d.year);
+      final sun = sunLongitude(tt);
+      final moon = moonPosition(tt)[0];
+      final ph = norm360(moon - sun);
+      final name = ph < 22.5 || ph >= 337.5
+          ? 'Новолуние'
+          : ph < 67.5
+              ? 'Растущий серп'
+              : ph < 112.5
+                  ? 'Первая четверть'
+                  : ph < 157.5
+                      ? 'Растущая луна'
+                      : ph < 202.5
+                          ? 'Полнолуние'
+                          : ph < 247.5
+                              ? 'Убывающая луна'
+                              : ph < 292.5
+                                  ? 'Последняя четверть'
+                                  : 'Убывающий серп';
+      rows.add('${d.day.toString().padLeft(2, '0')}.'
+          '${d.month.toString().padLeft(2, '0')}.  $name  ·  '
+          'Луна в ${signsRu[(moon ~/ 30).toInt() % 12]}');
+    }
+    return _plainListBody('Календарь фаз Луны (30 дней)', rows);
+  }
+
+  Widget _plainListBody(String title, List<String> rows) {
+    return ListView(
+      shrinkWrap: true,
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(title,
+            style: const TextStyle(
+                color: kAccent,
+                fontSize: 18,
+                fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        for (final r in rows)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Text(r,
+                style: const TextStyle(color: kText, fontSize: 13)),
+          ),
+      ],
+    );
   }
 
   Widget _starsBody(Chart c, DateTime moment) {
@@ -1057,7 +1224,12 @@ class _ChartListScreenState extends State<ChartListScreen> {
             ),
           ],
         ),
-        body: Column(
+        body: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            if (_timeArmed) setState(() => _timeArmed = false);
+          },
+          child: Column(
           children: [
             Padding(
               padding:
@@ -1112,6 +1284,7 @@ class _ChartListScreenState extends State<ChartListScreen> {
                 style: TextStyle(color: kMuted, fontSize: 11)),
             const SizedBox(height: 8),
           ],
+        ),
         ),
       ),
     );
@@ -1199,9 +1372,7 @@ class _ChartListScreenState extends State<ChartListScreen> {
                   Navigator.pop(ctx);
                 },
               ),
-              _savedBlock(setSheet,
-                  expanded: _showSaved1,
-                  toggle: () => setSheet(() => _showSaved1 = !_showSaved1),
+              _savedBlock(
                   groupValue: _slot1,
                   onPick: (id) {
                     setState(() => _slot1 = id);
@@ -1241,13 +1412,10 @@ class _ChartListScreenState extends State<ChartListScreen> {
                   setSheet(() {});
                 },
               ),
-              _savedBlock(setSheet,
-                  expanded: _showSaved2,
-                  toggle: () => setSheet(() => _showSaved2 = !_showSaved2),
+              _savedBlock(
                   groupValue: _saved2Id,
                   onPick: (id) {
                     setState(() => _saved2Id = id);
-                    setSheet(() {});
                   }),
               ListTile(
                 dense: true,
@@ -1268,47 +1436,68 @@ class _ChartListScreenState extends State<ChartListScreen> {
     );
   }
 
-  /// Collapsible «Сохраненные карты» dropdown with the saved charts list.
-  Widget _savedBlock(
-    void Function(void Function()) setSheet, {
-    required bool expanded,
-    required VoidCallback toggle,
+  /// «Сохраненные карты» entry in the title picker: opens the saved charts
+  /// in a separate popup window.
+  Widget _savedBlock({
     required String? groupValue,
     required void Function(String) onPick,
   }) {
     return Column(
       children: [
         InkWell(
-          onTap: toggle,
+          onTap: () async {
+            final id = await showDialog<String>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                backgroundColor: kCard,
+                title: const Text('Сохраненные карты',
+                    style: TextStyle(
+                        color: kText,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600)),
+                content: SizedBox(
+                  width: double.maxFinite,
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      for (final c in _charts)
+                        RadioListTile<String>(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          activeColor: kAccent,
+                          title: Text(c.name,
+                              style: const TextStyle(
+                                  color: kText, fontSize: 15)),
+                          subtitle: Text(
+                              '${c.kind == 'natal' ? 'Натив' : 'Событие'}  ·  '
+                              '${c.dateLabel}  ·  ${c.placeName}',
+                              style: const TextStyle(
+                                  color: kMuted, fontSize: 12)),
+                          value: c.id,
+                          groupValue: groupValue,
+                          onChanged: (v) => Navigator.pop(ctx, v),
+                        ),
+                    ],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('Закрыть')),
+                ],
+              ),
+            );
+            if (id != null) onPick(id);
+          },
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(children: [
-              Icon(expanded ? Icons.expand_more : Icons.chevron_right,
-                  color: kAccent,
-                  size: 20),
+              const Icon(Icons.chevron_right, color: kAccent, size: 20),
               Text('Сохраненные карты (${_charts.length})',
                   style: const TextStyle(color: kText, fontSize: 14)),
             ]),
           ),
         ),
-        if (expanded)
-          for (final c in _charts)
-            RadioListTile<String>(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              activeColor: kAccent,
-              title: Text(c.name,
-                  style: const TextStyle(color: kText, fontSize: 15)),
-              subtitle: Text(
-                  '${c.kind == 'natal' ? 'Натив' : 'Событие'}  ·  '
-                  '${c.dateLabel}  ·  ${c.placeName}',
-                  style: const TextStyle(color: kMuted, fontSize: 12)),
-              value: c.id,
-              groupValue: groupValue,
-              onChanged: (v) {
-                if (v != null) onPick(v);
-              },
-            ),
       ],
     );
   }
